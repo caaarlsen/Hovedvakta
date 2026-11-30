@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HOVEDVAKTA</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
 --bg:#eeece3;
@@ -106,15 +108,7 @@ cursor:pointer;
 margin:4px 0
 }
 
-.action:disabled{
-opacity:.6
-}
-
-.row{
-display:flex;
-gap:8px
-}
-
+.row{display:flex;gap:8px}
 .row input{flex:1}
 
 .item{
@@ -174,7 +168,6 @@ gap:10px
 @media(max-width:500px){
 nav button{font-size:12px}
 .card{padding:17px}
-.row{align-items:stretch}
 }
 </style>
 </head>
@@ -201,9 +194,7 @@ nav button{font-size:12px}
 Opprett konto
 </button>
 
-<div id="msg" class="notice">
-Klar til innlogging.
-</div>
+<div id="msg" class="notice">Laster kontrollsentral…</div>
 </section>
 
 <section id="app" class="hidden">
@@ -321,54 +312,14 @@ Klar til innlogging.
 </section>
 </main>
 
-<!-- Supabase loader med reserve-CDN -->
 <script>
-window.supabaseLoadFailed=false;
+/* KONFIGURASJON */
 
-function loadSupabaseFallback(){
-if(window.supabase){
-startApp();
-return;
-}
-
-const s=document.createElement('script');
-s.src='https://unpkg.com/@supabase/supabase-js@2';
-s.onload=function(){
-if(window.supabase){
-startApp();
-}else{
-showLoadError();
-}
-};
-s.onerror=showLoadError;
-document.head.appendChild(s);
-}
-
-function showLoadError(){
-window.supabaseLoadFailed=true;
-const m=document.getElementById('msg');
-if(m){
-m.textContent='Tilkoblingsbiblioteket kunne ikke lastes. Sjekk internettforbindelsen, og prøv å åpne siden på nytt.';
-}
-}
-
-function startApp(){
-if(window.appStarted)return;
-window.appStarted=true;
-initializeApp();
-}
-</script>
-
-<script
-src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-onload="startApp()"
-onerror="loadSupabaseFallback()">
-</script>
-
-<script>
 const URL='https://gdvlhvaqrmjjxehllloc.supabase.co';
 const KEY='sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-';
 const HOUSE='9db869ac-6af0-4583-b2b3-6e42c505f608';
+
+/* VARIABLER */
 
 let db=null;
 let user=null;
@@ -376,188 +327,19 @@ let items=[];
 
 const $=id=>document.getElementById(id);
 
-function say(t){
-$('msg').textContent=t;
+/* MELDINGER */
+
+function say(text){
+$('msg').textContent=text;
 }
+
+/* PRIVATE NOTATER */
 
 function privKey(){
 return 'hovedvakta-private-'+user.id;
 }
 
-function initializeApp(){
-
-try{
-
-if(!window.supabase){
-showLoadError();
-return;
-}
-
-db=window.supabase.createClient(URL,KEY);
-
-$('msg').textContent='Tilkobling klar. Du kan logge inn.';
-
-$('login').onclick=login;
-$('signup').onclick=signup;
-
-$('logout').onclick=logout;
-
-document.querySelectorAll('nav button').forEach(b=>{
-b.onclick=()=>{
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-
-document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
-$(b.dataset.tab).classList.remove('hidden');
-};
-});
-
-$('saveStatus').onclick=()=>singleton('status','Dagens status',$('status').value);
-
-$('addPlan').onclick=()=>{
-add('plan',$('plan').value);
-$('plan').value='';
-};
-
-$('addWish').onclick=()=>{
-add('wish',$('wish').value);
-$('wish').value='';
-};
-
-$('saveMini').onclick=()=>singleton('mini','Operasjon Mini',$('mini').value);
-
-$('savePrivate').onclick=()=>{
-if(!user){
-alert('Du må være logget inn først.');
-return;
-}
-localStorage.setItem(privKey(),$('private').value);
-alert('Lagret privat på denne enheten.');
-};
-
-$('addShop').onclick=()=>{
-add('shopping',$('shop').value);
-$('shop').value='';
-};
-
-$('addTask').onclick=()=>{
-add('task',$('task').value);
-$('task').value='';
-};
-
-$('saveUs').onclick=()=>singleton('us','Oss',$('usnote').value);
-
-$('addDate').onclick=()=>{
-add('date',$('date').value);
-$('date').value='';
-};
-
-db.auth.getSession().then(({data,error})=>{
-if(error){
-say('Kunne ikke sjekke innlogging: '+error.message);
-return;
-}
-if(data.session){
-show(data.session.user);
-}
-}).catch(error=>{
-say('Feil ved oppstart: '+error.message);
-});
-
-}catch(error){
-say('Oppstartsfeil: '+error.message);
-}
-}
-
-async function login(){
-
-if(!db){
-say('Tilkoblingen er ikke klar. Last siden på nytt.');
-return;
-}
-
-say('Forsøker å logge inn…');
-
-const email=$('email').value.trim();
-const password=$('password').value;
-
-if(!email||!password){
-say('Skriv inn både e-postadresse og passord.');
-return;
-}
-
-try{
-const {data,error}=await db.auth.signInWithPassword({
-email,
-password
-});
-
-if(error){
-say('Innlogging feilet: '+error.message);
-return;
-}
-
-show(data.user);
-
-}catch(error){
-say('Feil ved innlogging: '+error.message);
-}
-}
-
-async function signup(){
-
-if(!db){
-say('Tilkoblingen er ikke klar. Last siden på nytt.');
-return;
-}
-
-say('Oppretter konto…');
-
-const email=$('email').value.trim();
-const password=$('password').value;
-
-if(!email||!password){
-say('Skriv inn både e-postadresse og passord.');
-return;
-}
-
-if(password.length<6){
-say('Passordet må være minst 6 tegn.');
-return;
-}
-
-try{
-const {data,error}=await db.auth.signUp({
-email,
-password
-});
-
-if(error){
-say('Konto kunne ikke opprettes: '+error.message);
-return;
-}
-
-if(data.session){
-show(data.user);
-}else{
-say('Konto opprettet! Sjekk e-posten din for bekreftelse. Deretter kan du logge inn.');
-}
-
-}catch(error){
-say('Feil ved opprettelse: '+error.message);
-}
-}
-
-async function logout(){
-if(!db)return;
-
-try{
-await db.auth.signOut();
-location.reload();
-}catch(error){
-say('Kunne ikke logge ut: '+error.message);
-}
-}
+/* VIS APP */
 
 function show(u){
 user=u;
@@ -572,59 +354,158 @@ $('private').value=localStorage.getItem(privKey())||'';
 load();
 }
 
+/* INNLOGGING */
+
+async function login(){
+
+if(!db){
+say('Supabase er ikke lastet. Prøv å oppdatere siden.');
+return;
+}
+
+say('Forsøker å logge inn…');
+
+const email=$('email').value.trim();
+const password=$('password').value;
+
+if(!email||!password){
+say('Skriv inn e-postadresse og passord.');
+return;
+}
+
+try{
+
+const result=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(result.error){
+say('Innlogging feilet: '+result.error.message);
+return;
+}
+
+show(result.data.user);
+
+}catch(error){
+say('Feil ved innlogging: '+error.message);
+}
+}
+
+/* OPPRETT KONTO */
+
+async function signup(){
+
+if(!db){
+say('Supabase er ikke lastet. Prøv å oppdatere siden.');
+return;
+}
+
+say('Oppretter konto…');
+
+const email=$('email').value.trim();
+const password=$('password').value;
+
+if(!email||!password){
+say('Skriv inn e-postadresse og passord.');
+return;
+}
+
+if(password.length<6){
+say('Passordet må være minst 6 tegn.');
+return;
+}
+
+try{
+
+const result=await db.auth.signUp({
+email:email,
+password:password
+});
+
+if(result.error){
+say('Kunne ikke opprette konto: '+result.error.message);
+return;
+}
+
+if(result.data.session){
+show(result.data.user);
+}else{
+say('Konto opprettet! Sjekk e-posten din for bekreftelse før du logger inn.');
+}
+
+}catch(error){
+say('Feil ved opprettelse: '+error.message);
+}
+}
+
+/* LOGG UT */
+
+async function logout(){
+
+if(!db)return;
+
+try{
+await db.auth.signOut();
+location.reload();
+}catch(error){
+say('Kunne ikke logge ut: '+error.message);
+}
+}
+
+/* HENT FELLES DATA */
+
 async function load(){
 
 if(!db||!user)return;
 
-$('who').textContent='Henter felles data…';
-
 try{
-const {data,error}=await db
+
+const result=await db
 .from('shared_items')
 .select('*')
 .eq('household_id',HOUSE)
 .order('created_at');
 
-if(error){
-alert('Feil ved henting av data: '+error.message);
-$('who').textContent='Innlogget: '+user.email;
+if(result.error){
+alert('Feil ved henting av data: '+result.error.message);
 return;
 }
 
-items=data||[];
+items=result.data||[];
 render();
-
-$('who').textContent='Innlogget: '+user.email;
 
 }catch(error){
 alert('Kunne ikke hente data: '+error.message);
 }
 }
 
+/* VIS LISTER */
+
 function list(kind,target,checks=false){
 
-let out=$(target);
+const out=$(target);
 out.innerHTML='';
 
 items.filter(x=>x.kind===kind).forEach(x=>{
 
-let d=document.createElement('div');
+const d=document.createElement('div');
 d.className='item'+(x.completed?' done':'');
 
 if(checks){
-let c=document.createElement('input');
+const c=document.createElement('input');
 c.type='checkbox';
 c.checked=!!x.completed;
 c.onchange=()=>toggle(x);
 d.append(c);
 }
 
-let t=document.createElement('span');
+const t=document.createElement('span');
 t.className='txt';
 t.textContent=x.title+(x.details?' — '+x.details:'');
 d.append(t);
 
-let b=document.createElement('button');
+const b=document.createElement('button');
 b.className='del';
 b.textContent='×';
 b.onclick=()=>remove(x);
@@ -633,6 +514,8 @@ d.append(b);
 out.append(d);
 });
 }
+
+/* RENDER */
 
 function render(){
 
@@ -647,10 +530,12 @@ list('task','tasksList',true);
 list('date','dates');
 }
 
+/* LEGG TIL */
+
 async function add(kind,title,details=''){
 
 if(!user){
-alert('Du må være logget inn.');
+alert('Du må logge inn først.');
 return;
 }
 
@@ -659,26 +544,28 @@ if(!title)return;
 
 try{
 
-const {error}=await db.from('shared_items').insert({
+const result=await db.from('shared_items').insert({
 household_id:HOUSE,
-kind,
-title,
-details,
+kind:kind,
+title:title,
+details:details,
 completed:false,
 created_by:user.id
 });
 
-if(error){
-alert('Lagring feilet: '+error.message);
+if(result.error){
+alert('Lagring feilet: '+result.error.message);
 return;
 }
 
-load();
+await load();
 
 }catch(error){
 alert('Feil ved lagring: '+error.message);
 }
 }
+
+/* LAGRE ENKELT */
 
 async function singleton(kind,title,details){
 
@@ -686,74 +573,185 @@ if(!user)return;
 
 try{
 
-for(let x of items.filter(x=>x.kind===kind)){
-const {error}=await db.from('shared_items').delete().eq('id',x.id);
+for(const x of items.filter(x=>x.kind===kind)){
 
-if(error){
-alert('Kunne ikke oppdatere: '+error.message);
+const result=await db.from('shared_items').delete().eq('id',x.id);
+
+if(result.error){
+alert('Kunne ikke oppdatere: '+result.error.message);
 return;
 }
 }
 
-const {error}=await db.from('shared_items').insert({
+const result=await db.from('shared_items').insert({
 household_id:HOUSE,
-kind,
-title,
-details,
+kind:kind,
+title:title,
+details:details,
 completed:false,
 created_by:user.id
 });
 
-if(error){
-alert('Lagring feilet: '+error.message);
+if(result.error){
+alert('Lagring feilet: '+result.error.message);
 return;
 }
 
-load();
+await load();
 
 }catch(error){
 alert('Feil: '+error.message);
 }
 }
 
+/* SLETT */
+
 async function remove(x){
 
 if(!confirm('Slette dette?'))return;
 
 try{
-const {error}=await db.from('shared_items').delete().eq('id',x.id);
 
-if(error){
-alert('Kunne ikke slette: '+error.message);
+const result=await db.from('shared_items').delete().eq('id',x.id);
+
+if(result.error){
+alert('Kunne ikke slette: '+result.error.message);
 return;
 }
 
-load();
+await load();
 
 }catch(error){
 alert('Feil ved sletting: '+error.message);
 }
 }
 
+/* FULLFØR OPPGAVE */
+
 async function toggle(x){
 
 try{
 
-const {error}=await db.from('shared_items').update({
+const result=await db.from('shared_items').update({
 completed:!x.completed
 }).eq('id',x.id);
 
-if(error){
-alert('Kan ikke oppdatere: '+error.message);
-load();
+if(result.error){
+alert('Kan ikke oppdatere: '+result.error.message);
+await load();
 return;
 }
 
-load();
+await load();
 
 }catch(error){
 alert('Feil ved oppdatering: '+error.message);
 }
+}
+
+/* KOBLE KNAPPER */
+
+$('login').onclick=login;
+$('signup').onclick=signup;
+$('logout').onclick=logout;
+
+document.querySelectorAll('nav button').forEach(button=>{
+button.onclick=()=>{
+
+document.querySelectorAll('nav button').forEach(b=>{
+b.classList.remove('active');
+});
+
+button.classList.add('active');
+
+document.querySelectorAll('.tab').forEach(tab=>{
+tab.classList.add('hidden');
+});
+
+$(button.dataset.tab).classList.remove('hidden');
+};
+});
+
+$('saveStatus').onclick=()=>{
+singleton('status','Dagens status',$('status').value);
+};
+
+$('addPlan').onclick=()=>{
+add('plan',$('plan').value);
+$('plan').value='';
+};
+
+$('addWish').onclick=()=>{
+add('wish',$('wish').value);
+$('wish').value='';
+};
+
+$('saveMini').onclick=()=>{
+singleton('mini','Operasjon Mini',$('mini').value);
+};
+
+$('savePrivate').onclick=()=>{
+if(!user){
+alert('Du må være logget inn først.');
+return;
+}
+
+localStorage.setItem(privKey(),$('private').value);
+alert('Lagret privat på denne enheten.');
+};
+
+$('addShop').onclick=()=>{
+add('shopping',$('shop').value);
+$('shop').value='';
+};
+
+$('addTask').onclick=()=>{
+add('task',$('task').value);
+$('task').value='';
+};
+
+$('saveUs').onclick=()=>{
+singleton('us','Oss',$('usnote').value);
+};
+
+$('addDate').onclick=()=>{
+add('date',$('date').value);
+$('date').value='';
+};
+
+/* START */
+
+try{
+
+if(!window.supabase){
+
+say('Supabase kunne ikke lastes. Sjekk internett og last siden på nytt.');
+
+}else{
+
+db=window.supabase.createClient(URL,KEY);
+
+say('Klar til innlogging.');
+
+db.auth.getSession().then(result=>{
+
+if(result.error){
+say('Feil ved oppstart: '+result.error.message);
+return;
+}
+
+if(result.data.session){
+show(result.data.session.user);
+}
+
+}).catch(error=>{
+say('Oppstartsfeil: '+error.message);
+});
+
+}
+
+}catch(error){
+say('Oppstartsfeil: '+error.message);
 }
 </script>
 
