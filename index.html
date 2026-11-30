@@ -62,6 +62,7 @@ border-radius:16px;
 padding:12px 3px;
 background:#cbd5c5;
 color:var(--dark);
+font-size:13px;
 }
 nav button.active,.action{
 background:var(--green);
@@ -75,8 +76,9 @@ margin:15px 0;
 box-shadow:0 4px 16px #00000008;
 }
 h2{margin:0 0 10px}
+h3{margin:18px 0 10px}
 p.sub{color:var(--muted)}
-input,textarea{
+input,textarea,select{
 font:inherit;
 border:1.5px solid var(--line);
 border-radius:14px;
@@ -196,7 +198,7 @@ padding:6px 0;
 font-weight:600;
 }
 .day{
-min-height:54px;
+min-height:50px;
 border:0;
 background:white;
 border-radius:12px;
@@ -204,14 +206,12 @@ display:flex;
 flex-direction:column;
 align-items:center;
 justify-content:center;
-gap:5px;
+gap:4px;
 cursor:pointer;
 color:var(--dark);
 padding:5px 2px;
 }
-.day.other{
-opacity:.35;
-}
+.day.other{opacity:.35}
 .day.selected{
 background:#dce4d6;
 outline:2px solid var(--green);
@@ -226,9 +226,7 @@ display:flex;
 align-items:center;
 justify-content:center;
 }
-.day .number{
-font-size:14px;
-}
+.day .number{font-size:14px}
 .dots{
 display:flex;
 gap:3px;
@@ -241,9 +239,6 @@ height:6px;
 border-radius:50%;
 background:var(--blue);
 }
-.dot.plan{background:var(--blue)}
-.dot.date{background:var(--orange)}
-.dot.task{background:var(--green)}
 .calendar-legend{
 display:flex;
 gap:12px;
@@ -280,26 +275,21 @@ padding:14px;
 background:#f5f4ee;
 border-radius:16px;
 }
-.plan-form input{
-margin-bottom:8px;
-}
-.plan-date{
-font-size:12px;
-color:var(--muted);
-margin-top:5px;
-}
+.plan-form input{margin-bottom:8px}
 .undated{
 margin-top:22px;
 padding-top:15px;
 border-top:1px solid var(--line);
 }
 @media(max-width:500px){
-nav button{font-size:13px}
+nav button{font-size:12px;padding:11px 2px}
 .card{padding:17px}
-.day{min-height:47px}
+.day{min-height:45px}
 .calendar{padding:8px}
 .calendar-grid{gap:3px}
 .calendar-header h3{font-size:16px}
+.row{gap:5px}
+.row .action{padding:10px}
 }
 </style>
 </head>
@@ -342,6 +332,8 @@ Opprett konto
 <button type="button" data-tab="us">❤️ Oss</button>
 </nav>
 
+<!-- HJEM -->
+
 <div id="home" class="tab">
 
 <div class="card">
@@ -353,10 +345,11 @@ Opprett konto
 <button class="action" type="button" id="saveStatus">Lagre status</button>
 </div>
 
-<!-- NY KALENDERVISNING -->
+<!-- SAKSOVERSIKT / KALENDER -->
+
 <div class="card">
 <h2>📁 Saksoversikt</h2>
-<p class="sub">Avtaler, planer og viktige saker – samlet i kalenderen.</p>
+<p class="sub">Avtaler, planer og viktige saker.</p>
 
 <div class="calendar">
 
@@ -377,10 +370,6 @@ Opprett konto
 <span class="legend-dot" style="background:var(--blue)"></span>
 Plan
 </div>
-<div class="legend-item">
-<span class="legend-dot" style="background:var(--orange)"></span>
-Date
-</div>
 </div>
 
 <h3 class="selected-date-title" id="selectedDateTitle"></h3>
@@ -389,7 +378,10 @@ Date
 <div class="plan-form">
 <h3 style="margin-top:0">➕ Legg til sak</h3>
 <input id="plan" placeholder="Hva skal skje?">
+<label class="small">Dato</label>
 <input id="planDate" type="date">
+<label class="small">Klokkeslett (valgfritt)</label>
+<input id="planTime" type="time">
 <button class="action" type="button" id="addPlan">Legg til i kalender</button>
 </div>
 
@@ -399,6 +391,8 @@ Date
 <div id="undatedPlans"></div>
 </div>
 </div>
+
+<!-- ETTERLYST -->
 
 <div class="card">
 <h2>🔎 Etterlyst</h2>
@@ -410,11 +404,15 @@ Date
 <div id="wishes"></div>
 </div>
 
+<!-- MINI -->
+
 <div class="card">
 <h2>🥚 Operasjon Mini</h2>
 <textarea id="mini" placeholder="Valgfritt felles rom for tanker og notater"></textarea>
 <button class="action" type="button" id="saveMini">Lagre</button>
 </div>
+
+<!-- PRIVATE -->
 
 <div class="card">
 <h2>🔒 Private notater</h2>
@@ -424,6 +422,8 @@ Date
 </div>
 
 </div>
+
+<!-- HANDLELISTE -->
 
 <div id="shopping" class="tab hidden">
 <div class="card">
@@ -437,6 +437,8 @@ Date
 </div>
 </div>
 
+<!-- GJØREMÅL -->
+
 <div id="tasks" class="tab hidden">
 <div class="card">
 <h2>🧹 Samfunnstjeneste</h2>
@@ -448,6 +450,8 @@ Date
 <div id="tasksList"></div>
 </div>
 </div>
+
+<!-- OSS -->
 
 <div id="us" class="tab hidden">
 <div class="card">
@@ -540,11 +544,8 @@ function parseDate(value){
 
   if(!value) return null;
 
-  if(value.includes("T")){
-    return new Date(value);
-  }
-
   const parts = value.split("-");
+
   return new Date(
     Number(parts[0]),
     Number(parts[1])-1,
@@ -581,13 +582,32 @@ function monthName(date){
 
 }
 
+function itemTime(x){
+
+  if(!x.due_at) return "";
+
+  const date = new Date(x.due_at);
+
+  const hasTime =
+    date.getHours() !== 12 ||
+    date.getMinutes() !== 0;
+
+  if(!hasTime) return "";
+
+  return date.toLocaleTimeString("no-NO",{
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+
+}
+
 /* PRIVATE NOTATER */
 
 function privKey(){
   return "hovedvakta-private-" + user.id;
 }
 
-/* HENT DATA */
+/* HENT FELLES DATA */
 
 async function load(){
 
@@ -616,7 +636,7 @@ async function load(){
   }
 }
 
-/* VANLIGE LISTER */
+/* LISTE */
 
 function list(kind,target,checks=false){
 
@@ -726,7 +746,7 @@ function renderCalendar(){
     const dots = document.createElement("div");
     dots.className = "dots";
 
-    dayItems.slice(0,4).forEach(item => {
+    dayItems.slice(0,4).forEach(() => {
 
       const dot = document.createElement("span");
       dot.className = "dot";
@@ -740,6 +760,7 @@ function renderCalendar(){
     b.onclick = () => {
 
       selectedDate = new Date(dayDate);
+
       currentMonth = new Date(
         dayDate.getFullYear(),
         dayDate.getMonth(),
@@ -792,7 +813,12 @@ function renderSelectedPlans(){
 
       const t = document.createElement("span");
       t.className = "txt";
-      t.textContent = "📌 " + x.title;
+
+      const time = itemTime(x);
+
+      t.textContent =
+        (time ? "🕒 " + time + " · " : "📌 ") + x.title;
+
       d.append(t);
 
       const b = document.createElement("button");
@@ -810,7 +836,7 @@ function renderSelectedPlans(){
 
 }
 
-/* UDATED */
+/* UDATERT */
 
 function renderUndated(){
 
@@ -912,7 +938,7 @@ async function add(kind,title,details="",dueAt=null){
   await load();
 }
 
-/* LAGRE ENKELT FELT */
+/* LAGRE ENKELTFELT */
 
 async function singleton(kind,title,details){
 
@@ -1217,6 +1243,7 @@ $("addPlan").onclick = async () => {
 
   const title = $("plan").value.trim();
   const dateValue = $("planDate").value;
+  const timeValue = $("planTime").value;
 
   if(!title){
     alert("Skriv inn hva saken gjelder.");
@@ -1226,27 +1253,38 @@ $("addPlan").onclick = async () => {
   let dueAt = null;
 
   if(dateValue){
-    dueAt = dateValue + "T12:00:00";
+
+    const time = timeValue || "12:00";
+
+    dueAt = dateValue + "T" + time + ":00";
+
   }
 
   await add("plan",title,"",dueAt);
 
   $("plan").value = "";
+  $("planTime").value = "";
 
 };
 
-/* RESTEN AV KNAPPENE */
+/* STATUS */
 
 $("saveStatus").onclick = () =>
   singleton("status","Dagens status",$("status").value);
+
+/* ØNSKER */
 
 $("addWish").onclick = () => {
   add("wish",$("wish").value);
   $("wish").value = "";
 };
 
+/* MINI */
+
 $("saveMini").onclick = () =>
   singleton("mini","Operasjon Mini",$("mini").value);
+
+/* PRIVATE */
 
 $("savePrivate").onclick = () => {
 
@@ -1255,18 +1293,26 @@ $("savePrivate").onclick = () => {
 
 };
 
+/* HANDLELISTE */
+
 $("addShop").onclick = () => {
   add("shopping",$("shop").value);
   $("shop").value = "";
 };
+
+/* GJØREMÅL */
 
 $("addTask").onclick = () => {
   add("task",$("task").value);
   $("task").value = "";
 };
 
+/* OSS */
+
 $("saveUs").onclick = () =>
   singleton("us","Oss",$("usnote").value);
+
+/* DATE-IDÉ */
 
 $("addDate").onclick = () => {
   add("date",$("date").value);
