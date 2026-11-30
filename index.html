@@ -1,46 +1,1035 @@
-!DOCTYPE html>
-<html lang="no"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOVEDVAKTA</title>
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOVEDVAKTA</title>
+
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#eeece3;--sage:#dce4d6;--green:#71866f;--dark:#35443a;--card:#fffdf8;--muted:#7c8979;--line:#d8d9cf;--blue:#7895b7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:var(--sage);padding:26px 20px}header h1{margin:0;font-size:28px;letter-spacing:3px}header p{margin:8px 0 0;color:var(--muted);letter-spacing:1px}main{max-width:850px;margin:auto;padding:14px}nav{display:flex;gap:7px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}nav button{flex:1;border:0;border-radius:16px;padding:12px 3px;background:#cbd5c5;color:var(--dark);font-size:13px;cursor:pointer}nav button.active,.action{background:var(--green);color:white}.card{background:var(--card);border-radius:23px;padding:20px;margin:15px 0;box-shadow:0 4px 16px #00000008}h2{margin:0 0 10px}h3{margin:18px 0 10px}p.sub{color:var(--muted)}input,textarea{font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:13px;background:white;color:var(--dark);width:100%;margin:5px 0}textarea{min-height:100px}.action{border:0;border-radius:15px;padding:12px 17px;font:inherit;cursor:pointer}.row{display:flex;gap:8px}.row input{flex:1}.item{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:12px 0}.item .txt{flex:1;overflow-wrap:anywhere}.item.done .txt{text-decoration:line-through;opacity:.6}.item input[type=checkbox]{width:24px;height:24px;margin:0}.del{border:0;background:var(--green);color:white;border-radius:10px;padding:7px 12px}.hidden{display:none!important}.notice{background:#f5f1e5;padding:10px;border-radius:12px;margin-top:10px;white-space:pre-wrap}.small{color:var(--muted);font-size:13px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile,.little{background:#f5f3ea;border-radius:17px;padding:15px}.tile h3{margin:0 0 7px;font-size:16px}.tile p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.tile .big{font-size:21px;font-weight:700;color:var(--dark)}.little p{margin:7px 0 0;font-size:16px;line-height:1.45}.calendar{margin-top:15px;background:#f8f7f1;border-radius:20px;padding:12px}.calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}.calendar-header h3{margin:0;text-align:center;font-size:18px;flex:1}.cal-nav{border:0;background:var(--sage);color:var(--dark);width:40px;height:40px;border-radius:13px;font-size:22px}.today-btn{border:0;background:var(--green);color:white;border-radius:12px;padding:9px 12px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.weekday{text-align:center;font-size:12px;color:var(--muted);padding:6px 0;font-weight:600}.day{min-height:48px;border:0;background:white;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--dark);padding:5px 2px}.day.other{opacity:.35}.day.selected{background:#dce4d6;outline:2px solid var(--green)}.day.today .number{background:var(--green);color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.number{font-size:14px}.dots{display:flex;gap:3px;min-height:6px}.dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}.selected-date-title{margin:20px 0 8px;font-size:17px}.calendar-empty{text-align:center;padding:18px;color:var(--muted);background:#f8f7f1;border-radius:15px}.plan-form{margin-top:15px;padding:14px;background:#f5f4ee;border-radius:16px}.undated{margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}@media(max-width:500px){nav button{font-size:12px;padding:11px 2px}.card{padding:17px}.calendar{padding:8px}.calendar-grid{gap:3px}.day{min-height:43px}.row{gap:5px}.row .action{padding:10px}.home-grid{grid-template-columns:1fr}}
-</style></head><body><header><h1>🔐 HOVEDVAKTA</h1><p>FELLES KONTROLLSENTRAL · AVDELING HJEM</p></header><main>
-<section id="auth" class="card"><h2>🔑 Logg inn</h2><p class="sub">Logg inn for å åpne deres felles kontrollsentral.</p><input id="email" type="email" placeholder="E-postadresse"><input id="password" type="password" placeholder="Passord"><button class="action" id="login">Logg inn</button> <button class="action" id="signup" style="background:#9aa996">Opprett konto</button><div id="msg" class="notice">Starter kontrollsentralen...</div></section>
-<section id="app" class="hidden"><div class="top"><span class="small" id="who"></span><button class="action" id="logout">Logg ut</button></div><nav><button class="active" data-tab="home">🏠 Hjem</button><button data-tab="shopping">🛒 Handel</button><button data-tab="tasks">🧹 Oppgaver</button><button data-tab="us">❤️ Oss</button></nav>
-<div id="home" class="tab"><div class="card"><h2>🏡 Dagens oversikt</h2><p class="sub">Alt under kontroll. Nesten. 🌿</p><div class="home-grid"><div class="tile"><h3>📅 Neste hendelse</h3><p id="nextEvent">Ingen planlagte hendelser.</p></div><div class="tile"><h3>🛒 Handel</h3><p class="big" id="shoppingCount">0 varer</p><p>på handlelista</p></div><div class="tile"><h3>🧹 Oppgaver</h3><p class="big" id="taskCount">0 oppgaver</p><p>som gjenstår</p></div><div class="tile"><h3>❤️ Oss</h3><p id="homeUsNote">Ingen felles melding ennå.</p></div></div></div>
-<div class="card"><h2>💌 Dagens lille</h2><div class="little"><strong id="littleLabel"></strong><p id="littleText"></p></div></div>
-<div class="card"><h2>📣 Dagens status</h2><textarea id="status" placeholder="Hvordan står det til?"></textarea><button class="action" id="saveStatus">Lagre status</button></div>
-<div class="card"><h2>📁 Saksoversikt</h2><p class="sub">Avtaler, planer og viktige saker.</p><div class="calendar"><div class="calendar-header"><button class="cal-nav" id="prevMonth">‹</button><h3 id="monthTitle"></h3><button class="cal-nav" id="nextMonth">›</button></div><div style="text-align:center;margin-bottom:10px"><button class="today-btn" id="goToday">📅 I dag</button></div><div class="calendar-grid" id="calendarGrid"></div></div><h3 id="selectedDateTitle" class="selected-date-title"></h3><div id="selectedPlans"></div><div class="plan-form"><h3 style="margin-top:0">➕ Legg til sak</h3><input id="plan" placeholder="Hva skal skje?"><label class="small">Dato</label><input id="planDate" type="date"><label class="small">Klokkeslett (valgfritt)</label><input id="planTime" type="time"><button class="action" id="addPlan">Legg til i kalender</button></div><div class="undated"><h3>📌 Udatert</h3><div id="undatedPlans"></div></div></div>
-<div class="card"><h2>🥚 Operasjon Mini</h2><textarea id="mini" placeholder="Felles tanker og notater"></textarea><button class="action" id="saveMini">Lagre</button></div><div class="card"><h2>🔒 Private notater</h2><p class="sub">Lagres kun lokalt på denne enheten.</p><textarea id="private" placeholder="Bare for dine øyne…"></textarea><button class="action" id="savePrivate">Lagre privat</button></div></div>
-<div id="shopping" class="tab hidden"><div class="card"><h2>🛒 Beslaglagt gods</h2><p class="sub">Felles handleliste.</p><div class="row"><input id="shop" placeholder="Hva må handles?"><button class="action" id="addShop">Legg til</button></div><div id="shops"></div></div></div>
-<div id="tasks" class="tab hidden"><div class="card"><h2>🧹 Samfunnstjeneste</h2><p class="sub">Oppgaver i hjemmets tjeneste.</p><div class="row"><input id="task" placeholder="Ny oppgave"><button class="action" id="addTask">Legg til</button></div><div id="tasksList"></div></div></div>
-<div id="us" class="tab hidden"><div class="card"><h2>❤️ Oss</h2><p class="sub">Små ting som holder oss nær.</p><h3>💌 Felles notat</h3><textarea id="usnote" placeholder="Noe dere vil huske eller dele"></textarea><button class="action" id="saveUs">Lagre</button><h3>🎯 Date-idéer og oppdrag</h3><div class="row"><input id="date" placeholder="Dateidé eller hyggelig oppdrag"><button class="action" id="addDate">Legg til</button></div><div id="dates"></div><h3>🎁 Ønsker og drømmer</h3><p class="sub">Ting dere ønsker dere eller vil oppleve.</p><div class="row"><input id="wish" placeholder="Hva ønsker dere?"><button class="action" id="addWish">Legg til</button></div><div id="wishes"></div></div></div></section></main>
+:root{
+--bg:#eeece3;
+--sage:#dce4d6;
+--green:#71866f;
+--dark:#35443a;
+--card:#fffdf8;
+--muted:#7c8979;
+--line:#d8d9cf;
+--blue:#7895b7;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--dark);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+header{background:var(--sage);padding:26px 20px}
+header h1{margin:0;font-size:28px;letter-spacing:3px}
+header p{margin:8px 0 0;color:var(--muted);letter-spacing:1px}
+main{max-width:850px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{
+flex:1;border:0;border-radius:16px;padding:12px 3px;
+background:#cbd5c5;color:var(--dark);font-size:13px;cursor:pointer
+}
+nav button.active,.action{background:var(--green);color:white}
+.card{
+background:var(--card);border-radius:23px;padding:20px;margin:15px 0;
+box-shadow:0 4px 16px #00000008
+}
+h2{margin:0 0 10px}
+h3{margin:18px 0 10px}
+p.sub{color:var(--muted)}
+input,textarea{
+font:inherit;border:1.5px solid var(--line);border-radius:14px;
+padding:13px;background:white;color:var(--dark);width:100%;margin:5px 0
+}
+textarea{min-height:100px}
+.action{border:0;border-radius:15px;padding:12px 17px;font:inherit;cursor:pointer}
+.action:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.item{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:12px 0}
+.item .txt{flex:1;overflow-wrap:anywhere}
+.item.done .txt{text-decoration:line-through;opacity:.6}
+.item input[type=checkbox]{width:24px;height:24px;margin:0}
+.del{border:0;background:var(--green);color:white;border-radius:10px;padding:7px 12px}
+.hidden{display:none!important}
+.notice{background:#f5f1e5;padding:10px;border-radius:12px;margin-top:10px;white-space:pre-wrap}
+.small{color:var(--muted);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile,.little{background:#f5f3ea;border-radius:17px;padding:15px}
+.tile h3{margin:0 0 7px;font-size:16px}
+.tile p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.tile .big{font-size:21px;font-weight:700;color:var(--dark)}
+.little p{margin:7px 0 0;font-size:16px;line-height:1.45}
+.calendar{margin-top:15px;background:#f8f7f1;border-radius:20px;padding:12px}
+.calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.calendar-header h3{margin:0;text-align:center;font-size:18px;flex:1}
+.cal-nav{border:0;background:var(--sage);color:var(--dark);width:40px;height:40px;border-radius:13px;font-size:22px}
+.today-btn{border:0;background:var(--green);color:white;border-radius:12px;padding:9px 12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.weekday{text-align:center;font-size:12px;color:var(--muted);padding:6px 0;font-weight:600}
+.day{
+min-height:48px;border:0;background:white;border-radius:12px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+gap:4px;color:var(--dark);padding:5px 2px
+}
+.day.other{opacity:.35}
+.day.selected{background:#dce4d6;outline:2px solid var(--green)}
+.day.today .number{
+background:var(--green);color:white;border-radius:50%;width:26px;height:26px;
+display:flex;align-items:center;justify-content:center
+}
+.number{font-size:14px}
+.dots{display:flex;gap:3px;min-height:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.selected-date-title{margin:20px 0 8px;font-size:17px}
+.calendar-empty{text-align:center;padding:18px;color:var(--muted);background:#f8f7f1;border-radius:15px}
+.plan-form{margin-top:15px;padding:14px;background:#f5f4ee;border-radius:16px}
+.undated{margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
+@media(max-width:500px){
+nav button{font-size:12px;padding:11px 2px}
+.card{padding:17px}
+.calendar{padding:8px}
+.calendar-grid{gap:3px}
+.day{min-height:43px}
+.row{gap:5px}
+.row .action{padding:10px}
+.home-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🔐 HOVEDVAKTA</h1>
+<p>FELLES KONTROLLSENTRAL · AVDELING HJEM</p>
+</header>
+
+<main>
+
+<section id="auth" class="card">
+<h2>🔑 Logg inn</h2>
+<p class="sub">Logg inn for å åpne deres felles kontrollsentral.</p>
+
+<input id="email" type="email" placeholder="E-postadresse" autocomplete="email">
+<input id="password" type="password" placeholder="Passord" autocomplete="current-password">
+
+<button class="action" id="login">Logg inn</button>
+<button class="action" id="signup" style="background:#9aa996">Opprett konto</button>
+
+<div id="msg" class="notice">Starter kontrollsentralen...</div>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="top">
+<span class="small" id="who"></span>
+<button class="action" id="logout">Logg ut</button>
+</div>
+
+<nav>
+<button class="active" data-tab="home">🏠 Hjem</button>
+<button data-tab="shopping">🛒 Handel</button>
+<button data-tab="tasks">🧹 Oppgaver</button>
+<button data-tab="us">❤️ Oss</button>
+</nav>
+
+<!-- HJEM -->
+<div id="home" class="tab">
+
+<div class="card">
+<h2>🏡 Dagens oversikt</h2>
+<p class="sub">Alt under kontroll. Nesten. 🌿</p>
+
+<div class="home-grid">
+
+<div class="tile">
+<h3>📅 Neste hendelse</h3>
+<p id="nextEvent">Ingen planlagte hendelser.</p>
+</div>
+
+<div class="tile">
+<h3>🛒 Handel</h3>
+<p class="big" id="shoppingCount">0 varer</p>
+<p>på handlelista</p>
+</div>
+
+<div class="tile">
+<h3>🧹 Oppgaver</h3>
+<p class="big" id="taskCount">0 oppgaver</p>
+<p>som gjenstår</p>
+</div>
+
+<div class="tile">
+<h3>❤️ Oss</h3>
+<p id="homeUsNote">Ingen felles melding ennå.</p>
+</div>
+
+</div>
+</div>
+
+<div class="card">
+<h2>💌 Dagens lille</h2>
+<div class="little">
+<strong id="littleLabel"></strong>
+<p id="littleText"></p>
+</div>
+</div>
+
+<div class="card">
+<h2>📣 Dagens status</h2>
+<textarea id="status" placeholder="Hvordan står det til?"></textarea>
+<button class="action" id="saveStatus">Lagre status</button>
+</div>
+
+<div class="card">
+<h2>📁 Saksoversikt</h2>
+<p class="sub">Avtaler, planer og viktige saker.</p>
+
+<div class="calendar">
+
+<div class="calendar-header">
+<button class="cal-nav" id="prevMonth">‹</button>
+<h3 id="monthTitle"></h3>
+<button class="cal-nav" id="nextMonth">›</button>
+</div>
+
+<div style="text-align:center;margin-bottom:10px">
+<button class="today-btn" id="goToday">📅 I dag</button>
+</div>
+
+<div class="calendar-grid" id="calendarGrid"></div>
+</div>
+
+<h3 id="selectedDateTitle" class="selected-date-title"></h3>
+<div id="selectedPlans"></div>
+
+<div class="plan-form">
+<h3 style="margin-top:0">➕ Legg til sak</h3>
+
+<input id="plan" placeholder="Hva skal skje?">
+
+<label class="small">Dato</label>
+<input id="planDate" type="date">
+
+<label class="small">Klokkeslett (valgfritt)</label>
+<input id="planTime" type="time">
+
+<button class="action" id="addPlan">Legg til i kalender</button>
+</div>
+
+<div class="undated">
+<h3>📌 Udatert</h3>
+<div id="undatedPlans"></div>
+</div>
+
+</div>
+
+<div class="card">
+<h2>🥚 Operasjon Mini</h2>
+<textarea id="mini" placeholder="Felles tanker og notater"></textarea>
+<button class="action" id="saveMini">Lagre</button>
+</div>
+
+<div class="card">
+<h2>🔒 Private notater</h2>
+<p class="sub">Lagres kun lokalt på denne enheten.</p>
+<textarea id="private" placeholder="Bare for dine øyne…"></textarea>
+<button class="action" id="savePrivate">Lagre privat</button>
+</div>
+
+</div>
+
+<!-- HANDEL -->
+<div id="shopping" class="tab hidden">
+<div class="card">
+<h2>🛒 Beslaglagt gods</h2>
+<p class="sub">Felles handleliste.</p>
+
+<div class="row">
+<input id="shop" placeholder="Hva må handles?">
+<button class="action" id="addShop">Legg til</button>
+</div>
+
+<div id="shops"></div>
+</div>
+</div>
+
+<!-- OPPGAVER -->
+<div id="tasks" class="tab hidden">
+<div class="card">
+<h2>🧹 Samfunnstjeneste</h2>
+<p class="sub">Oppgaver i hjemmets tjeneste.</p>
+
+<div class="row">
+<input id="task" placeholder="Ny oppgave">
+<button class="action" id="addTask">Legg til</button>
+</div>
+
+<div id="tasksList"></div>
+</div>
+</div>
+
+<!-- OSS -->
+<div id="us" class="tab hidden">
+<div class="card">
+<h2>❤️ Oss</h2>
+<p class="sub">Små ting som holder oss nær.</p>
+
+<h3>💌 Felles notat</h3>
+<textarea id="usnote" placeholder="Noe dere vil huske eller dele"></textarea>
+<button class="action" id="saveUs">Lagre</button>
+
+<h3>🎯 Date-idéer og oppdrag</h3>
+<div class="row">
+<input id="date" placeholder="Dateidé eller hyggelig oppdrag">
+<button class="action" id="addDate">Legg til</button>
+</div>
+<div id="dates"></div>
+
+<h3>🎁 Ønsker og drømmer</h3>
+<p class="sub">Ting dere ønsker dere eller vil oppleve.</p>
+<div class="row">
+<input id="wish" placeholder="Hva ønsker dere?">
+<button class="action" id="addWish">Legg til</button>
+</div>
+<div id="wishes"></div>
+
+</div>
+</div>
+
+</section>
+</main>
+
 <script>
 "use strict";
-const URL="https://gdvlhvaqrmjjxehllloc.supabase.co",KEY="sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4",HOUSE="9db869ac-6af0-4583-b2b3-6e42c505f608", $=id=>document.getElementById(id);
-let db,user,items=[],month=new Date(),selected=new Date();month.setDate(1);
-const prompts=[["💌 Dagens spørsmål","Hva er et av dine favorittminner med oss?"],["🫂 Dagens oppdrag","Gi hverandre en klem som varer minst 20 sekunder."],["🥰 Dagens påminnelse","Dere er på samme lag – også når oppvasken ikke er det."],["💕 Dagens utfordring","Si én ting du setter ekstra pris på ved den andre i dag."],["✨ Dagens spørsmål","Hva har du lyst til at vi skal oppleve sammen i år?"],["☕ Dagens oppdrag","Lag eller hent noe godt å drikke til den andre."],["❤️ Dagens påminnelse","Et lite øyeblikk sammen kan være dagens beste."]];
-function say(t){$("msg").textContent=t}function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}function parse(v){let p=v.split("-");return new Date(+p[0],+p[1]-1,+p[2])}function dateOf(x){return x.due_at?key(new Date(x.due_at)):null}function timeOf(x){return x.due_at?new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):""}function privKey(){return "hovedvakta-private-"+user.id}
-function startup(){try{if(!window.supabase){say("Supabase kunne ikke lastes.");return}db=window.supabase.createClient(URL,KEY);say("Klar til innlogging.")}catch(e){say("Oppstartsfeil: "+e.message)}}
-async function load(){if(!db||!user)return;let {data,error}=await db.from("shared_items").select("*").eq("household_id",HOUSE).order("created_at");if(error){alert("Henting feilet: "+error.message);return}items=data||[];render()}
-function list(kind,id,checks=false){let out=$(id);out.innerHTML="";items.filter(x=>x.kind===kind).forEach(x=>{let d=document.createElement("div");d.className="item"+(x.completed?" done":"");if(checks){let c=document.createElement("input");c.type="checkbox";c.checked=!!x.completed;c.onchange=()=>toggle(x);d.append(c)}let t=document.createElement("span");t.className="txt";t.textContent=x.title+(x.details?" — "+x.details:"");d.append(t);let b=document.createElement("button");b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);out.append(d)})}
-function calendar(){let g=$("calendarGrid");g.innerHTML="";$("monthTitle").textContent=month.toLocaleDateString("no-NO",{month:"long",year:"numeric"});["Man","Tir","Ons","Tor","Fre","Lør","Søn"].forEach(s=>{let w=document.createElement("div");w.className="weekday";w.textContent=s;g.append(w)});let f=new Date(month.getFullYear(),month.getMonth(),1),off=(f.getDay()+6)%7,start=new Date(f);start.setDate(f.getDate()-off);for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let k=key(d),has=items.filter(x=>x.kind==="plan"&&dateOf(x)===k);let b=document.createElement("button");b.type="button";b.className="day"+(d.getMonth()!==month.getMonth()?" other":"")+(k===key(new Date())?" today":"")+(k===key(selected)?" selected":"");let n=document.createElement("span");n.className="number";n.textContent=d.getDate();b.append(n);let dots=document.createElement("div");dots.className="dots";has.slice(0,4).forEach(()=>{let dot=document.createElement("span");dot.className="dot";dots.append(dot)});b.append(dots);b.onclick=()=>{selected=new Date(d);month=new Date(d.getFullYear(),d.getMonth(),1);$("planDate").value=k;calendar();selectedPlans()};g.append(b)}}
-function selectedPlans(){let k=key(selected),out=$("selectedPlans");$("selectedDateTitle").textContent="📌 "+selected.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});out.innerHTML="";let found=items.filter(x=>x.kind==="plan"&&dateOf(x)===k);if(!found.length){let e=document.createElement("div");e.className="calendar-empty";e.textContent="Ingen saker på denne datoen 🌿";out.append(e)}found.forEach(x=>{let d=document.createElement("div");d.className="item";let t=document.createElement("span");t.className="txt";t.textContent=(timeOf(x)?"🕒 "+timeOf(x)+" · ":"📌 ")+x.title;d.append(t);let b=document.createElement("button");b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);out.append(d)})}
-function undated(){let o=$("undatedPlans");o.innerHTML="";let a=items.filter(x=>x.kind==="plan"&&!x.due_at);if(!a.length){o.innerHTML='<p class="small">Ingen udatert saker.</p>';return}a.forEach(x=>{let d=document.createElement("div");d.className="item";let t=document.createElement("span");t.className="txt";t.textContent="📌 "+x.title;d.append(t);let b=document.createElement("button");b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);o.append(d)})}
-function home(){let future=items.filter(x=>x.kind==="plan"&&x.due_at&&new Date(x.due_at)>=new Date(new Date().setHours(0,0,0,0))).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));$("nextEvent").textContent=future.length?future[0].title+" · "+new Date(future[0].due_at).toLocaleDateString("no-NO",{weekday:"short",day:"numeric",month:"short"})+" · "+timeOf(future[0]):"Ingen planlagte hendelser ennå.";let s=items.filter(x=>x.kind==="shopping"&&!x.completed).length,t=items.filter(x=>x.kind==="task"&&!x.completed).length;$("shoppingCount").textContent=s+" "+(s===1?"vare":"varer");$("taskCount").textContent=t+" "+(t===1?"oppgave":"oppgaver");$("homeUsNote").textContent=items.find(x=>x.kind==="us")?.details?.trim()||"Ingen felles melding ennå.";let day=Math.floor(new Date(new Date().setHours(0,0,0,0)).getTime()/86400000),p=prompts[((day%prompts.length)+prompts.length)%prompts.length];$("littleLabel").textContent=p[0];$("littleText").textContent=p[1]}
-function render(){try{$("status").value=items.find(x=>x.kind==="status")?.details||"";$("mini").value=items.find(x=>x.kind==="mini")?.details||"";$("usnote").value=items.find(x=>x.kind==="us")?.details||"";list("wish","wishes");list("shopping","shops",true);list("task","tasksList",true);list("date","dates");calendar();selectedPlans();undated();home()}catch(e){console.error(e);alert("Visningsfeil: "+e.message)}}
-async function add(kind,title,details="",due_at=null){title=title.trim();if(!title)return;if(!user){alert("Logg inn først.");return}let {error}=await db.from("shared_items").insert({household_id:HOUSE,kind,title,details,due_at,completed:false,created_by:user.id});if(error)alert("Lagring feilet: "+error.message);else await load()}
-async function singleton(kind,title,details){for(let x of items.filter(x=>x.kind===kind)){let {error}=await db.from("shared_items").delete().eq("id",x.id);if(error){alert(error.message);return}}let {error}=await db.from("shared_items").insert({household_id:HOUSE,kind,title,details,completed:false,created_by:user.id});if(error)alert(error.message);else await load()}
-async function remove(x){if(!confirm("Slette dette?"))return;let {error}=await db.from("shared_items").delete().eq("id",x.id);if(error)alert(error.message);else load()}
-async function toggle(x){let {error}=await db.from("shared_items").update({completed:!x.completed}).eq("id",x.id);if(error)alert(error.message);load()}
-function show(u){user=u;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent="Innlogget: "+u.email;$("private").value=localStorage.getItem(privKey())||"";load()}
-$("login").onclick=async()=>{if(!db)return say("Supabase er ikke startet.");let email=$("email").value.trim(),password=$("password").value;if(!email||!password)return say("Skriv inn e-post og passord.");$("login").disabled=true;try{let {data,error}=await db.auth.signInWithPassword({email,password});if(error)say("Innlogging feilet: "+error.message);else if(data.user)show(data.user)}catch(e){say(e.message)}finally{$("login").disabled=false}};
-$("signup").onclick=async()=>{if(!db)return say("Supabase er ikke startet.");let email=$("email").value.trim(),password=$("password").value;if(!email||!password)return say("Skriv inn e-post og passord.");if(password.length<6)return say("Passordet må være minst 6 tegn.");$("signup").disabled=true;try{let {data,error}=await db.auth.signUp({email,password});if(error)say(error.message);else if(data.session&&data.user)show(data.user);else say("Konto opprettet! Sjekk e-posten dersom bekreftelse kreves.")}catch(e){say(e.message)}finally{$("signup").disabled=false}};
-$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelector("nav").onclick=e=>{let b=e.target.closest("button[data-tab]");if(!b)return;let target=$(b.dataset.tab);if(!target)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-function shift(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);selected=new Date(month);$("planDate").value=key(selected);calendar();selectedPlans()}$("prevMonth").onclick=()=>shift(-1);$("nextMonth").onclick=()=>shift(1);$("goToday").onclick=()=>{selected=new Date();month=new Date(selected.getFullYear(),selected.getMonth(),1);$("planDate").value=key(selected);calendar();selectedPlans()};
-$("planDate").value=key(selected);$("planDate").onchange=()=>{if(!$("planDate").value)return;selected=parse($("planDate").value);month=new Date(selected.getFullYear(),selected.getMonth(),1);calendar();selectedPlans()};
-$("addPlan").onclick=async()=>{let title=$("plan").value.trim(),dv=$("planDate").value,tv=$("planTime").value;if(!title)return alert("Skriv hva saken gjelder.");let due=null;if(dv)due=new Date(dv+"T"+(tv||"12:00")).toISOString();await add("plan",title,"",due);$("plan").value="";$("planTime").value=""};
-$("saveStatus").onclick=()=>singleton("status","Dagens status",$("status").value);$("addWish").onclick=()=>{add("wish",$("wish").value);$("wish").value=""};$("saveMini").onclick=()=>singleton("mini","Operasjon Mini",$("mini").value);$("savePrivate").onclick=()=>{localStorage.setItem(privKey(),$("private").value);alert("Lagret privat på denne enheten.")};$("addShop").onclick=()=>{add("shopping",$("shop").value);$("shop").value=""};$("addTask").onclick=()=>{add("task",$("task").value);$("task").value=""};$("saveUs").onclick=()=>singleton("us","Oss",$("usnote").value);$("addDate").onclick=()=>{add("date",$("date").value);$("date").value=""};
-async function session(){if(!db)return;try{let {data,error}=await db.auth.getSession();if(error)say(error.message);else if(data.session)show(data.session.user);else say("Klar til innlogging.")}catch(e){say(e.message)}}startup();session();
-</script></body></html>
+
+/* SUPABASE */
+const URL = "https://gdvlhvaqrmjjxehllloc.supabase.co";
+const KEY = "sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4";
+const HOUSE = "9db869ac-6af0-4583-b2b3-6e42c505f608";
+
+const $ = id => document.getElementById(id);
+
+let db = null;
+let user = null;
+let items = [];
+let month = new Date();
+let selected = new Date();
+
+month.setDate(1);
+
+const prompts = [
+["💌 Dagens spørsmål","Hva er et av dine favorittminner med oss?"],
+["🫂 Dagens oppdrag","Gi hverandre en klem som varer minst 20 sekunder."],
+["🥰 Dagens påminnelse","Dere er på samme lag – også når oppvasken ikke er det."],
+["💕 Dagens utfordring","Si én ting du setter ekstra pris på ved den andre i dag."],
+["✨ Dagens spørsmål","Hva har du lyst til at vi skal oppleve sammen i år?"],
+["☕ Dagens oppdrag","Lag eller hent noe godt å drikke til den andre."],
+["❤️ Dagens påminnelse","Et lite øyeblikk sammen kan være dagens beste."]
+];
+
+/* HJELPEFUNKSJONER */
+
+function say(text){
+$("msg").textContent = text;
+}
+
+function key(d){
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function parse(v){
+let p=v.split("-");
+return new Date(+p[0],+p[1]-1,+p[2]);
+}
+
+function dateOf(x){
+return x.due_at ? key(new Date(x.due_at)) : null;
+}
+
+function timeOf(x){
+return x.due_at
+? new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"})
+: "";
+}
+
+function privKey(){
+return "hovedvakta-private-"+user.id;
+}
+
+/* OPPSTART */
+
+function startup(){
+
+try{
+
+if(!window.supabase){
+say("Supabase-biblioteket ble ikke lastet. Prøv å oppdatere siden.");
+return;
+}
+
+if(!URL || !URL.startsWith("https://") || !URL.includes(".supabase.co")){
+say("Supabase-URL ser feil ut. Kontroller prosjekt-URL.");
+return;
+}
+
+db = window.supabase.createClient(URL.trim(),KEY.trim());
+
+say("Klar til innlogging.");
+
+}catch(e){
+say("Oppstartsfeil: "+e.message);
+console.error("Supabase startup error:",e);
+}
+
+}
+
+/* DATA */
+
+async function load(){
+
+if(!db || !user) return;
+
+let {data,error}=await db
+.from("shared_items")
+.select("*")
+.eq("household_id",HOUSE)
+.order("created_at");
+
+if(error){
+alert("Henting feilet: "+error.message);
+console.error(error);
+return;
+}
+
+items=data||[];
+render();
+
+}
+
+/* LISTE */
+
+function list(kind,id,checks=false){
+
+let out=$(id);
+out.innerHTML="";
+
+items.filter(x=>x.kind===kind).forEach(x=>{
+
+let d=document.createElement("div");
+d.className="item"+(x.completed?" done":"");
+
+if(checks){
+
+let c=document.createElement("input");
+c.type="checkbox";
+c.checked=!!x.completed;
+c.onchange=()=>toggle(x);
+d.append(c);
+
+}
+
+let t=document.createElement("span");
+t.className="txt";
+t.textContent=x.title+(x.details?" — "+x.details:"");
+d.append(t);
+
+let b=document.createElement("button");
+b.className="del";
+b.textContent="×";
+b.onclick=()=>remove(x);
+d.append(b);
+
+out.append(d);
+
+});
+
+}
+
+/* KALENDER */
+
+function calendar(){
+
+let g=$("calendarGrid");
+g.innerHTML="";
+
+$("monthTitle").textContent=
+month.toLocaleDateString("no-NO",{month:"long",year:"numeric"});
+
+["Man","Tir","Ons","Tor","Fre","Lør","Søn"].forEach(s=>{
+let w=document.createElement("div");
+w.className="weekday";
+w.textContent=s;
+g.append(w);
+});
+
+let f=new Date(month.getFullYear(),month.getMonth(),1);
+let off=(f.getDay()+6)%7;
+let start=new Date(f);
+start.setDate(f.getDate()-off);
+
+for(let i=0;i<42;i++){
+
+let d=new Date(start);
+d.setDate(start.getDate()+i);
+
+let k=key(d);
+let has=items.filter(x=>x.kind==="plan"&&dateOf(x)===k);
+
+let b=document.createElement("button");
+b.type="button";
+
+b.className="day"+
+(d.getMonth()!==month.getMonth()?" other":"")+
+(k===key(new Date())?" today":"")+
+(k===key(selected)?" selected":"");
+
+let n=document.createElement("span");
+n.className="number";
+n.textContent=d.getDate();
+b.append(n);
+
+let dots=document.createElement("div");
+dots.className="dots";
+
+has.slice(0,4).forEach(()=>{
+let dot=document.createElement("span");
+dot.className="dot";
+dots.append(dot);
+});
+
+b.append(dots);
+
+b.onclick=()=>{
+selected=new Date(d);
+month=new Date(d.getFullYear(),d.getMonth(),1);
+$("planDate").value=k;
+calendar();
+selectedPlans();
+};
+
+g.append(b);
+
+}
+
+}
+
+function selectedPlans(){
+
+let k=key(selected);
+let out=$("selectedPlans");
+
+$("selectedDateTitle").textContent=
+"📌 "+selected.toLocaleDateString("no-NO",{
+weekday:"long",day:"numeric",month:"long"
+});
+
+out.innerHTML="";
+
+let found=items.filter(x=>x.kind==="plan"&&dateOf(x)===k);
+
+if(!found.length){
+
+let e=document.createElement("div");
+e.className="calendar-empty";
+e.textContent="Ingen saker på denne datoen 🌿";
+out.append(e);
+
+}
+
+found.forEach(x=>{
+
+let d=document.createElement("div");
+d.className="item";
+
+let t=document.createElement("span");
+t.className="txt";
+
+t.textContent=
+(timeOf(x)?"🕒 "+timeOf(x)+" · ":"📌 ")+x.title;
+
+d.append(t);
+
+let b=document.createElement("button");
+b.className="del";
+b.textContent="×";
+b.onclick=()=>remove(x);
+d.append(b);
+
+out.append(d);
+
+});
+
+}
+
+function undated(){
+
+let o=$("undatedPlans");
+o.innerHTML="";
+
+let a=items.filter(x=>x.kind==="plan"&&!x.due_at);
+
+if(!a.length){
+o.innerHTML='<p class="small">Ingen udatert saker.</p>';
+return;
+}
+
+a.forEach(x=>{
+
+let d=document.createElement("div");
+d.className="item";
+
+let t=document.createElement("span");
+t.className="txt";
+t.textContent="📌 "+x.title;
+d.append(t);
+
+let b=document.createElement("button");
+b.className="del";
+b.textContent="×";
+b.onclick=()=>remove(x);
+d.append(b);
+
+o.append(d);
+
+});
+
+}
+
+/* HJEM */
+
+function home(){
+
+let future=items
+.filter(x=>x.kind==="plan"&&x.due_at&&new Date(x.due_at)>=new Date(new Date().setHours(0,0,0,0)))
+.sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
+
+$("nextEvent").textContent=future.length
+?future[0].title+" · "+
+new Date(future[0].due_at).toLocaleDateString("no-NO",{
+weekday:"short",day:"numeric",month:"short"
+})+" · "+timeOf(future[0])
+:"Ingen planlagte hendelser ennå.";
+
+let s=items.filter(x=>x.kind==="shopping"&&!x.completed).length;
+let t=items.filter(x=>x.kind==="task"&&!x.completed).length;
+
+$("shoppingCount").textContent=s+" "+(s===1?"vare":"varer");
+$("taskCount").textContent=t+" "+(t===1?"oppgave":"oppgaver");
+
+$("homeUsNote").textContent=
+items.find(x=>x.kind==="us")?.details?.trim()||
+"Ingen felles melding ennå.";
+
+let day=Math.floor(
+new Date(new Date().setHours(0,0,0,0)).getTime()/86400000
+);
+
+let p=prompts[((day%prompts.length)+prompts.length)%prompts.length];
+
+$("littleLabel").textContent=p[0];
+$("littleText").textContent=p[1];
+
+}
+
+/* RENDER */
+
+function render(){
+
+try{
+
+$("status").value=items.find(x=>x.kind==="status")?.details||"";
+$("mini").value=items.find(x=>x.kind==="mini")?.details||"";
+$("usnote").value=items.find(x=>x.kind==="us")?.details||"";
+
+list("wish","wishes");
+list("shopping","shops",true);
+list("task","tasksList",true);
+list("date","dates");
+
+calendar();
+selectedPlans();
+undated();
+home();
+
+}catch(e){
+
+console.error(e);
+alert("Visningsfeil: "+e.message);
+
+}
+
+}
+
+/* LAGRING */
+
+async function add(kind,title,details="",due_at=null){
+
+title=title.trim();
+
+if(!title)return;
+if(!user){alert("Logg inn først.");return}
+
+let {error}=await db.from("shared_items").insert({
+household_id:HOUSE,
+kind,
+title,
+details,
+due_at,
+completed:false,
+created_by:user.id
+});
+
+if(error){
+alert("Lagring feilet: "+error.message);
+console.error(error);
+}else{
+await load();
+}
+
+}
+
+async function singleton(kind,title,details){
+
+for(let x of items.filter(x=>x.kind===kind)){
+
+let {error}=await db.from("shared_items").delete().eq("id",x.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+}
+
+let {error}=await db.from("shared_items").insert({
+household_id:HOUSE,
+kind,
+title,
+details,
+completed:false,
+created_by:user.id
+});
+
+if(error){
+alert(error.message);
+}else{
+await load();
+}
+
+}
+
+async function remove(x){
+
+if(!confirm("Slette dette?"))return;
+
+let {error}=await db.from("shared_items").delete().eq("id",x.id);
+
+if(error){
+alert(error.message);
+}else{
+await load();
+}
+
+}
+
+async function toggle(x){
+
+let {error}=await db.from("shared_items")
+.update({completed:!x.completed})
+.eq("id",x.id);
+
+if(error)alert(error.message);
+
+await load();
+
+}
+
+/* INNLOGGING */
+
+function show(u){
+
+user=u;
+
+$("auth").classList.add("hidden");
+$("app").classList.remove("hidden");
+
+$("who").textContent="Innlogget: "+u.email;
+
+$("private").value=localStorage.getItem(privKey())||"";
+
+load();
+
+}
+
+$("login").onclick=async()=>{
+
+if(!db){
+say("Supabase er ikke startet. "+(window.supabase?"Kontroller URL og nøkkel.":"Supabase-biblioteket mangler."));
+return;
+}
+
+let email=$("email").value.trim();
+let password=$("password").value;
+
+if(!email||!password){
+say("Skriv inn e-post og passord.");
+return;
+}
+
+$("login").disabled=true;
+
+try{
+
+let {data,error}=await db.auth.signInWithPassword({email,password});
+
+if(error){
+say("Innlogging feilet: "+error.message);
+}else if(data.user){
+show(data.user);
+}
+
+}catch(e){
+
+say("Feil ved innlogging: "+e.message);
+
+}finally{
+
+$("login").disabled=false;
+
+}
+
+};
+
+$("signup").onclick=async()=>{
+
+if(!db){
+say("Supabase er ikke startet.");
+return;
+}
+
+let email=$("email").value.trim();
+let password=$("password").value;
+
+if(!email||!password){
+say("Skriv inn e-post og passord.");
+return;
+}
+
+if(password.length<6){
+say("Passordet må være minst 6 tegn.");
+return;
+}
+
+$("signup").disabled=true;
+
+try{
+
+let {data,error}=await db.auth.signUp({email,password});
+
+if(error){
+say("Opprett konto feilet: "+error.message);
+}else if(data.session&&data.user){
+show(data.user);
+}else{
+say("Konto opprettet! Sjekk e-posten dersom bekreftelse kreves.");
+}
+
+}catch(e){
+
+say("Feil: "+e.message);
+
+}finally{
+
+$("signup").disabled=false;
+
+}
+
+};
+
+$("logout").onclick=async()=>{
+await db.auth.signOut();
+location.reload();
+};
+
+/* FANER */
+
+document.querySelector("nav").onclick=e=>{
+
+let b=e.target.closest("button[data-tab]");
+if(!b)return;
+
+let target=$(b.dataset.tab);
+if(!target)return;
+
+document.querySelectorAll("nav button").forEach(x=>{
+x.classList.toggle("active",x===b);
+});
+
+document.querySelectorAll(".tab").forEach(x=>{
+x.classList.add("hidden");
+});
+
+target.classList.remove("hidden");
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+};
+
+/* KALENDERKNAPPER */
+
+function shift(n){
+
+month=new Date(month.getFullYear(),month.getMonth()+n,1);
+selected=new Date(month);
+
+$("planDate").value=key(selected);
+
+calendar();
+selectedPlans();
+
+}
+
+$("prevMonth").onclick=()=>shift(-1);
+$("nextMonth").onclick=()=>shift(1);
+
+$("goToday").onclick=()=>{
+
+selected=new Date();
+month=new Date(selected.getFullYear(),selected.getMonth(),1);
+
+$("planDate").value=key(selected);
+
+calendar();
+selectedPlans();
+
+};
+
+$("planDate").value=key(selected);
+
+$("planDate").onchange=()=>{
+
+if(!$("planDate").value)return;
+
+selected=parse($("planDate").value);
+month=new Date(selected.getFullYear(),selected.getMonth(),1);
+
+calendar();
+selectedPlans();
+
+};
+
+/* KALENDER - LEGG TIL */
+
+$("addPlan").onclick=async()=>{
+
+let title=$("plan").value.trim();
+let dv=$("planDate").value;
+let tv=$("planTime").value;
+
+if(!title){
+alert("Skriv hva saken gjelder.");
+return;
+}
+
+let due=null;
+
+if(dv){
+due=new Date(dv+"T"+(tv||"12:00")).toISOString();
+}
+
+await add("plan",title,"",due);
+
+$("plan").value="";
+$("planTime").value="";
+
+};
+
+/* STATUS OG NOTATER */
+
+$("saveStatus").onclick=()=>{
+singleton("status","Dagens status",$("status").value);
+};
+
+$("saveMini").onclick=()=>{
+singleton("mini","Operasjon Mini",$("mini").value);
+};
+
+$("savePrivate").onclick=()=>{
+
+localStorage.setItem(privKey(),$("private").value);
+alert("Lagret privat på denne enheten.");
+
+};
+
+$("saveUs").onclick=()=>{
+singleton("us","Oss",$("usnote").value);
+};
+
+/* HANDLELISTE */
+
+$("addShop").onclick=()=>{
+add("shopping",$("shop").value);
+$("shop").value="";
+};
+
+/* OPPGAVER */
+
+$("addTask").onclick=()=>{
+add("task",$("task").value);
+$("task").value="";
+};
+
+/* DATE-IDÉER */
+
+$("addDate").onclick=()=>{
+add("date",$("date").value);
+$("date").value="";
+};
+
+/* ØNSKER */
+
+$("addWish").onclick=()=>{
+add("wish",$("wish").value);
+$("wish").value="";
+};
+
+/* SESSION */
+
+async function session(){
+
+if(!db)return;
+
+try{
+
+let {data,error}=await db.auth.getSession();
+
+if(error){
+say("Session-feil: "+error.message);
+}else if(data.session){
+show(data.session.user);
+}else{
+say("Klar til innlogging.");
+}
+
+}catch(e){
+
+say("Session-feil: "+e.message);
+
+}
+
+}
+
+/* START */
+
+startup();
+session();
+
+</script>
+</body>
+</html>
