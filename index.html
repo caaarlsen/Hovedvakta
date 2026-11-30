@@ -8,170 +8,558 @@
 
 <style>
 :root{
-  --bg:#f7f1e8;
-  --sage:#dce9d6;
-  --green:#71896b;
-  --dark:#38483b;
-  --card:#fffdf9;
-  --muted:#849080;
-  --line:#e6dfd4;
-  --peach:#f7dfd3;
-  --lav:#e8def1;
-  --yellow:#f5e8b9;
-  --pink:#f4dce5;
+  --bg:#f5f3ed;
+  --sage:#dce4d7;
+  --green:#82917c;
+  --dark:#3e493e;
+  --card:#ffffff;
+  --muted:#858b80;
+  --line:#e5e5dc;
+  --peach:#e9dcd1;
+  --lav:#e4e6e0;
+  --yellow:#e9e6d8;
+  --pink:#e8e1dc;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
-  background:
-    radial-gradient(circle at 8% 4%,#f7dfd3 0,transparent 24%),
-    radial-gradient(circle at 95% 18%,#e8def1 0,transparent 23%),
-    var(--bg);
-  background-attachment:fixed;
+  background:var(--bg);
   color:var(--dark);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
+
 header{
-  background:linear-gradient(135deg,#dce9d6,#f4dfd4 70%,#eee2f4);
+  background:#e5e9df;
   padding:20px;
-  border-bottom:3px solid #fff9;
+  border-bottom:1px solid #d8dfd1;
 }
-header h1{margin:0;font-size:27px;letter-spacing:2px}
-header p{margin:6px 0 0;color:var(--muted);font-size:12px;letter-spacing:.7px}
-main{max-width:900px;margin:auto;padding:12px 14px 40px}
+
+header h1{
+  margin:0;
+  font-size:27px;
+  letter-spacing:2px;
+}
+
+header p{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:.7px;
+}
+
+main{
+  max-width:900px;
+  margin:auto;
+  padding:12px 14px 40px;
+}
+
 nav{
-  display:flex;gap:6px;position:sticky;top:0;z-index:5;
-  background:#f7f1e8dd;backdrop-filter:blur(12px);
-  border-radius:20px;padding:8px;
-  box-shadow:0 8px 25px #5a665012;
+  display:flex;
+  gap:6px;
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#f5f3edee;
+  backdrop-filter:blur(12px);
+  border-radius:20px;
+  padding:8px;
+  border:1px solid #e8e7df;
 }
+
 nav button{
-  flex:1;border:0;border-radius:15px;padding:11px 3px;
-  background:#fff9;color:var(--dark);font-size:13px;font-weight:700;
+  flex:1;
+  border:0;
+  border-radius:15px;
+  padding:11px 3px;
+  background:#ffffff;
+  color:var(--dark);
+  font-size:13px;
+  font-weight:700;
   cursor:pointer;
 }
+
 nav button.active{
-  background:linear-gradient(135deg,#71896b,#91a68a);
-  color:white;box-shadow:0 4px 12px #71896b40;
+  background:var(--green);
+  color:white;
 }
+
 .card{
-  background:#fffdf9ed;border:1px solid #fff;
-  box-shadow:0 8px 25px #5a665010;
-  border-radius:25px;padding:18px;margin:14px 0;
+  background:var(--card);
+  border:1px solid #ebece5;
+  border-radius:23px;
+  padding:18px;
+  margin:14px 0;
+  box-shadow:0 3px 12px #39483b08;
 }
+
 h2{margin:0 0 10px}
 h3{margin:18px 0 10px}
+
 p.sub{color:var(--muted)}
+
 input,textarea,select{
-  font:inherit;border:1.5px solid var(--line);border-radius:14px;
-  padding:13px;background:#fffefa;color:var(--dark);
-  width:100%;margin:5px 0;
+  font:inherit;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:13px;
+  background:#fff;
+  color:var(--dark);
+  width:100%;
+  margin:5px 0;
 }
+
 input:focus,textarea:focus,select:focus{
-  outline:3px solid #dce9d680;border-color:#91a68a;
+  outline:3px solid #dce4d780;
+  border-color:#a4b09b;
 }
+
 textarea{min-height:100px}
+
 .action{
-  border:0;border-radius:15px;padding:12px 17px;
-  background:linear-gradient(135deg,#71896b,#91a68a);
-  color:white;font:inherit;font-weight:700;cursor:pointer;
+  border:0;
+  border-radius:15px;
+  padding:12px 17px;
+  background:var(--green);
+  color:white;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
 }
+
 .action:disabled{opacity:.5}
+
 .row{display:flex;gap:8px}
 .row input{flex:1}
-.item{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:12px 0}
-.item .txt{flex:1;overflow-wrap:anywhere}
-.item.done .txt{text-decoration:line-through;opacity:.6}
-.item input[type=checkbox]{width:24px;height:24px;margin:0}
+
+.item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-top:1px solid #eeeeea;
+  padding:12px 0;
+}
+
+.item .txt{
+  flex:1;
+  overflow-wrap:anywhere;
+}
+
+.item.done .txt{
+  text-decoration:line-through;
+  opacity:.6;
+}
+
+.item input[type=checkbox]{
+  width:24px;
+  height:24px;
+  margin:0;
+}
+
 .del,.edit{
-  border:0;border-radius:10px;padding:7px 12px;cursor:pointer
+  border:0;
+  border-radius:10px;
+  padding:7px 12px;
+  cursor:pointer;
 }
-.del{background:var(--green);color:white}
-.edit{background:#d9e2d4;color:var(--dark)}
+
+.del{
+  background:#899682;
+  color:white;
+}
+
+.edit{
+  background:#e5e9df;
+  color:var(--dark);
+}
+
 .hidden{display:none!important}
-.notice{background:#f5f1e5;padding:10px;border-radius:12px;margin-top:10px;white-space:pre-wrap}
-.small{color:var(--muted);font-size:13px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile,.little{background:#f5f3ea;border-radius:17px;padding:15px}
-.tile h3{margin:0 0 7px;font-size:16px}
-.tile p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
-.tile .big{font-size:21px;font-weight:700;color:var(--dark)}
-.little{background:linear-gradient(135deg,#f5e8b9,#f7dfd3);border:1px solid #fff;padding:18px;border-radius:22px}
-.calendar{margin-top:15px;background:#f4eee5;border:1px solid #fff;border-radius:20px;padding:12px}
-.calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
-.calendar-header h3{margin:0;text-align:center;font-size:18px;flex:1}
-.cal-nav{border:0;background:var(--sage);color:var(--dark);width:40px;height:40px;border-radius:13px;font-size:22px}
-.today-btn{border:0;background:var(--green);color:white;border-radius:14px;padding:9px 12px}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.weekday{text-align:center;font-size:12px;color:var(--muted);padding:6px 0;font-weight:600}
-.day{
-  min-height:48px;border:1px solid #f0e9df;background:#fffdf9;
-  border-radius:12px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:4px;
-  color:var(--dark);padding:5px 2px;
+
+.notice{
+  background:#eeeee7;
+  padding:10px;
+  border-radius:12px;
+  margin-top:10px;
+  white-space:pre-wrap;
 }
+
+.small{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.home-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.tile,.little{
+  background:#f1f2ec;
+  border-radius:17px;
+  padding:15px;
+}
+
+.tile h3{
+  margin:0 0 7px;
+  font-size:16px;
+}
+
+.tile p{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+
+.tile .big{
+  font-size:21px;
+  font-weight:700;
+  color:var(--dark);
+}
+
+.little{
+  background:#f1f2ec;
+  border:1px solid #e8eae3;
+  padding:18px;
+  border-radius:22px;
+}
+
+.calendar{
+  margin-top:15px;
+  background:#f3f3ee;
+  border:1px solid #e8e8e1;
+  border-radius:20px;
+  padding:12px;
+}
+
+.calendar-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:12px;
+}
+
+.calendar-header h3{
+  margin:0;
+  text-align:center;
+  font-size:18px;
+  flex:1;
+}
+
+.cal-nav{
+  border:0;
+  background:#e0e6da;
+  color:var(--dark);
+  width:40px;
+  height:40px;
+  border-radius:13px;
+  font-size:22px;
+}
+
+.today-btn{
+  border:0;
+  background:var(--green);
+  color:white;
+  border-radius:14px;
+  padding:9px 12px;
+}
+
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:4px;
+}
+
+.weekday{
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  padding:6px 0;
+  font-weight:600;
+}
+
+.day{
+  min-height:48px;
+  border:1px solid #e9e9e2;
+  background:#fff;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:var(--dark);
+  padding:5px 2px;
+}
+
 .day.other{opacity:.35}
-.day.selected{background:#dce9d6;outline:2px solid var(--green)}
-.day.today .number{background:var(--green);color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+
+.day.selected{
+  background:#e0e6da;
+  outline:2px solid var(--green);
+}
+
+.day.today .number{
+  background:var(--green);
+  color:white;
+  border-radius:50%;
+  width:26px;
+  height:26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
 .number{font-size:14px}
-.dots{display:flex;gap:3px;min-height:6px;flex-wrap:wrap;justify-content:center}
-.dot{width:6px;height:6px;border-radius:50%}
-.selected-date-title{margin:20px 0 8px;font-size:17px}
-.calendar-empty{text-align:center;padding:18px;color:var(--muted);background:#f8f7f1;border-radius:15px}
-.plan-form{margin-top:15px;padding:14px;background:#f5f4ee;border-radius:16px}
-.undated{margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
-.plan-item{border-left:5px solid var(--green);padding-left:10px}
-.plan-time{font-size:13px;color:var(--muted);margin-top:4px}
-.color-label{display:flex;align-items:center;gap:8px}
-.completed-section{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
-.completed-section summary{cursor:pointer;font-weight:600;padding:8px}
+
+.dots{
+  display:flex;
+  gap:3px;
+  min-height:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+}
+
+.selected-date-title{
+  margin:20px 0 8px;
+  font-size:17px;
+}
+
+.calendar-empty{
+  text-align:center;
+  padding:18px;
+  color:var(--muted);
+  background:#f3f3ee;
+  border-radius:15px;
+}
+
+.plan-form{
+  margin-top:15px;
+  padding:14px;
+  background:#f3f3ee;
+  border-radius:16px;
+}
+
+.undated{
+  margin-top:22px;
+  padding-top:15px;
+  border-top:1px solid var(--line);
+}
+
+.plan-item{
+  border-left:5px solid var(--green);
+  padding-left:10px;
+}
+
+.plan-time{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.color-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.completed-section{
+  margin-top:20px;
+  border-top:1px solid var(--line);
+  padding-top:12px;
+}
+
+.completed-section summary{
+  cursor:pointer;
+  font-weight:600;
+  padding:8px;
+}
+
 .completed-item{opacity:.7}
-.form-buttons{display:flex;gap:8px;flex-wrap:wrap}
+
+.form-buttons{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
 .form-buttons button{flex:1}
 
 /* Forsiden */
-.dashboard-title{padding:8px 5px 5px;margin:8px 0 12px}
-.dashboard-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--green);margin-bottom:6px}
-.dashboard-title h2{font-size:clamp(21px,5vw,27px);line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
-.dashboard-title p{margin:0;font-size:13px;color:var(--muted)}
-.dash-panel{
-  background:#fffdf9;border:1px solid #fff;border-radius:22px;
-  padding:16px;margin:12px 0;box-shadow:0 5px 16px #5a66500a;
+
+.dashboard-title{
+  padding:8px 5px 5px;
+  margin:8px 0 12px;
 }
-.dash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
-.dash-head h3{margin:0;font-size:17px}
-.dash-chip{border-radius:99px;background:#f4eee5;padding:6px 10px;font-size:12px;font-weight:700}
-.dash-empty{color:var(--muted);font-size:14px;padding:9px 3px}
-.dash-row{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid #f0e9df}
+
+.dashboard-kicker{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  color:var(--green);
+  margin-bottom:6px;
+}
+
+.dashboard-title h2{
+  font-size:clamp(21px,5vw,27px);
+  line-height:1.2;
+  margin:0 0 6px;
+  letter-spacing:-.5px;
+}
+
+.dashboard-title p{
+  margin:0;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.dash-panel{
+  background:#fff;
+  border:1px solid #ebece5;
+  border-radius:22px;
+  padding:16px;
+  margin:12px 0;
+  box-shadow:0 3px 12px #39483b08;
+}
+
+.dash-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:9px;
+}
+
+.dash-head h3{
+  margin:0;
+  font-size:17px;
+}
+
+.dash-chip{
+  border-radius:99px;
+  background:#edf0e9;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.dash-empty{
+  color:var(--muted);
+  font-size:14px;
+  padding:9px 3px;
+}
+
+.dash-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:10px 4px;
+  border-top:1px solid #f0f0eb;
+}
+
 .dash-row:first-child{border-top:0}
-.dash-row .dash-content{flex:1;min-width:0}
-.dash-row strong{display:block;overflow-wrap:anywhere}
-.dash-row small{display:block;color:var(--muted);margin-top:3px}
-.plans-panel{background:linear-gradient(135deg,#fffdf9,#f1f5ec);border:1px solid #dce9d6}
+
+.dash-row .dash-content{
+  flex:1;
+  min-width:0;
+}
+
+.dash-row strong{
+  display:block;
+  overflow-wrap:anywhere;
+}
+
+.dash-row small{
+  display:block;
+  color:var(--muted);
+  margin-top:3px;
+}
+
+.plans-panel{
+  background:#fff;
+  border:1px solid #e6e9e0;
+}
+
 .plans-panel .dash-head h3{font-size:19px}
-.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quick-card{border-radius:19px;padding:14px;border:1px solid #fff;min-height:90px}
-.quick-card:nth-child(1){background:#dce9d6}
-.quick-card:nth-child(2){background:#f7dfd3}
-.quick-card:nth-child(3){background:#e8def1}
-.quick-card:nth-child(4){background:#f5e8b9}
-.quick-card .quick-num{font-size:24px;font-weight:800;margin:5px 0}
-.quick-card small{opacity:.75}
-.status-card{background:#f5e8b9}
+
+.quick-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.quick-card{
+  border-radius:19px;
+  padding:14px;
+  border:1px solid #e7e9e2;
+  min-height:90px;
+  background:#fff;
+}
+
+.quick-card:nth-child(1){background:#e5e9df}
+.quick-card:nth-child(2){background:#f0eee7}
+.quick-card:nth-child(3){background:#e8ebe5}
+.quick-card:nth-child(4){background:#eeeee8}
+
+.quick-card .quick-num{
+  font-size:24px;
+  font-weight:800;
+  margin:5px 0;
+}
+
+.quick-card small{
+  color:var(--muted);
+}
+
+.status-card{
+  background:#f0f1eb;
+  border:1px solid #e4e7df;
+}
+
 @media(max-width:500px){
-  nav button{font-size:12px;padding:11px 2px}
+  nav button{
+    font-size:12px;
+    padding:11px 2px;
+  }
+
   .card{padding:16px}
+
   .calendar{padding:8px}
+
   .calendar-grid{gap:3px}
+
   .day{min-height:43px}
+
   .row{gap:5px}
+
   .row .action{padding:10px}
+
   .home-grid{grid-template-columns:1fr}
+
   .quick-grid{gap:8px}
+
   .quick-card{padding:12px}
+
   .dashboard-title{padding:5px 3px}
+
   .dashboard-title h2{font-size:22px}
+
   .plans-panel{padding:16px}
 }
 </style>
@@ -232,16 +620,19 @@ textarea{min-height:100px}
       <div class="quick-num" id="todayPlanCount">0</div>
       <small>på agendaen i dag</small>
     </div>
+
     <div class="quick-card">
       <strong>🛒 Innkjøp</strong>
       <div class="quick-num" id="shoppingCount">0 varer</div>
       <small>på handlelista</small>
     </div>
+
     <div class="quick-card">
       <strong>❤️ Teamfølelse</strong>
       <div class="quick-num">100%</div>
       <small>på samme lag 💪</small>
     </div>
+
     <div class="quick-card">
       <strong>🏡 Hjem</strong>
       <div class="quick-num">I drift</div>
@@ -286,9 +677,11 @@ textarea{min-height:100px}
         <h3 id="monthTitle"></h3>
         <button class="cal-nav" id="nextMonth">›</button>
       </div>
+
       <div style="text-align:center;margin-bottom:10px">
         <button class="today-btn" id="goToday">📅 I dag</button>
       </div>
+
       <div class="calendar-grid" id="calendarGrid"></div>
     </div>
 
@@ -313,13 +706,13 @@ textarea{min-height:100px}
 
       <label class="small color-label">🎨 Farge på avtalen</label>
       <select id="planColor">
-        <option value="#71866f">🌿 Grønn – Standard</option>
-        <option value="#e57373">❤️ Rød – Viktig</option>
-        <option value="#7895b7">💙 Blå – Jobb</option>
-        <option value="#81c784">💚 Lys grønn – Fritid</option>
-        <option value="#f6c453">💛 Gul – Familie</option>
-        <option value="#ba8bd9">💜 Lilla – Oss</option>
-        <option value="#f39a62">🧡 Oransje – Annet</option>
+        <option value="#82917c">🌿 Grønn – Standard</option>
+        <option value="#c58e8e">❤️ Rød – Viktig</option>
+        <option value="#829bb0">💙 Blå – Jobb</option>
+        <option value="#a5b79c">💚 Lys grønn – Fritid</option>
+        <option value="#c5b98c">💛 Gul – Familie</option>
+        <option value="#a99bb5">💜 Lilla – Oss</option>
+        <option value="#c49b7c">🧡 Oransje – Annet</option>
       </select>
 
       <div class="form-buttons">
@@ -439,26 +832,30 @@ function planInfo(x){
  return {
   start:x.due_at?new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):"",
   end:"",
-  color:"#71866f",
+  color:"#82917c",
   startDate:dateOf(x),
   endDate:dateOf(x)
  }
 }
+
 function planDetails(i){return"__HVPLAN__"+JSON.stringify(i)}
 function planStartDate(x){let i=planInfo(x);return i.startDate||dateOf(x)}
 function planEndDate(x){let i=planInfo(x);return i.endDate||planStartDate(x)}
 function occursOn(x,k){let s=planStartDate(x),e=planEndDate(x);return!!s&&s<=k&&e>=k}
+
 function planTimeText(x){
  let i=planInfo(x);
  return !i.start?"Hele dagen":i.end?i.start+"–"+i.end:i.start
 }
+
 function planDateText(x){
  let s=planStartDate(x),e=planEndDate(x);
  if(!s)return"Udatert";
  if(s===e)return parse(s).toLocaleDateString("no-NO",{day:"numeric",month:"short"});
  return parse(s).toLocaleDateString("no-NO",{day:"numeric",month:"short"})+" – "+parse(e).toLocaleDateString("no-NO",{day:"numeric",month:"short"})
 }
-function planColor(x){return planInfo(x).color||"#71866f"}
+
+function planColor(x){return planInfo(x).color||"#82917c"}
 function privKey(){return"hovedvakta-private-"+user.id}
 
 function startup(){
@@ -536,7 +933,7 @@ function resetPlanForm(){
  $("planEndDate").value="";
  $("planTime").value="";
  $("planEndTime").value="";
- $("planColor").value="#71866f"
+ $("planColor").value="#82917c"
 }
 
 function editPlan(x){
@@ -550,7 +947,7 @@ function editPlan(x){
  $("planEndDate").value=planEndDate(x)||"";
  $("planTime").value=i.start||"";
  $("planEndTime").value=i.end||"";
- $("planColor").value=i.color||"#71866f";
+ $("planColor").value=i.color||"#82917c";
  document.querySelector(".plan-form").scrollIntoView({behavior:"smooth",block:"center"})
 }
 
@@ -587,6 +984,7 @@ function undated(){
  if(!a.length){o.innerHTML='<p class="small">Ingen udatert saker.</p>';return}
  a.forEach(x=>o.append(createPlanRow(x)))
 }
+
 function completedPlans(){
  let o=$("completedPlans");o.innerHTML="";
  let a=items.filter(x=>x.kind==="plan"&&x.completed);
@@ -596,6 +994,7 @@ function completedPlans(){
 }
 
 /* Forsiden – ingen oppgaver her */
+
 function home(){
  let today=key(new Date());
  let todaysPlans=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,today))
@@ -736,14 +1135,17 @@ function shift(n){
  $("planDate").value=key(selected);
  calendar();selectedPlans()
 }
+
 $("prevMonth").onclick=()=>shift(-1);
 $("nextMonth").onclick=()=>shift(1);
+
 $("goToday").onclick=()=>{
  selected=new Date();month=new Date(selected.getFullYear(),selected.getMonth(),1);
  $("planDate").value=key(selected);calendar();selectedPlans()
 };
 
 $("planDate").value=key(selected);
+
 $("planDate").onchange=()=>{
  if(!$("planDate").value)return;
  selected=parse($("planDate").value);
@@ -763,11 +1165,13 @@ $("planEndDate").onchange=()=>{
 $("addPlan").onclick=async()=>{
  let title=$("plan").value.trim(),dv=$("planDate").value,ev=$("planEndDate").value,
  tv=$("planTime").value,end=$("planEndTime").value,color=$("planColor").value;
+
  if(!title){alert("Skriv hva saken gjelder.");return}
  if(dv&&ev&&ev<dv){alert("Sluttdato kan ikke være før startdato.");return}
  if(tv&&end&&end<=tv){alert("Sluttiden må være etter starttiden.");return}
+
  let due=dv?new Date(dv+"T"+(tv||"12:00")).toISOString():null;
- let info={start:tv||"",end:end||"",color:color||"#71866f",startDate:dv||null,endDate:(ev||dv)||null};
+ let info={start:tv||"",end:end||"",color:color||"#82917c",startDate:dv||null,endDate:(ev||dv)||null};
  let details=planDetails(info);
 
  if(editingPlanId){
@@ -778,13 +1182,16 @@ $("addPlan").onclick=async()=>{
   await add("plan",title,details,due);resetPlanForm();await load()
  }
 };
+
 $("cancelEdit").onclick=resetPlanForm;
 
 $("saveStatus").onclick=()=>singleton("status","Dagens status",$("status").value);
+
 $("savePrivate").onclick=()=>{
  localStorage.setItem(privKey(),$("private").value);
  alert("Lagret privat på denne enheten.")
 };
+
 $("saveUs").onclick=()=>singleton("us","Oss",$("usnote").value);
 
 $("addShop").onclick=()=>{add("shopping",$("shop").value);$("shop").value=""};
@@ -801,6 +1208,7 @@ async function session(){
   else say("Klar til innlogging.")
  }catch(e){say("Session-feil: "+e.message)}
 }
+
 startup();
 session();
 </script>
