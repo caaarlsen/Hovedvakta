@@ -1,206 +1,527 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="no">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e9e6dc">
-<title>HOVEDVAKTA</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hovedvakta</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+:root{
+--bg:#eeece3;
+--sage:#dce4d6;
+--green:#71866f;
+--dark:#35443a;
+--card:#fffdf8;
+--muted:#7c8979;
+--line:#d8d9cf
+}
 *{box-sizing:border-box}
-body{margin:0;background:#efede5;color:#344238;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-header{padding:28px 22px 18px;background:#dfe5d8}
-h1{font-size:27px;letter-spacing:2px;margin:0}
-.subtitle{font-size:12px;letter-spacing:1px;margin-top:6px;color:#687568}
-main{padding:18px;max-width:600px;margin:auto}
-.card{background:#fffdf8;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #00000008}
-h2{font-size:18px;margin:0 0 12px}
-button{background:#7c9078;color:white;border:0;border-radius:12px;padding:12px 16px;font-size:15px;cursor:pointer}
-input,textarea{width:100%;padding:12px;border:1px solid #d8d9cf;border-radius:10px;margin:7px 0;font-size:16px;background:#fff;color:#344238}
-textarea{min-height:90px;resize:vertical}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
-nav button{padding:10px 4px;font-size:12px;background:#cbd4c5;color:#354538}
-nav button.active{background:#70866c;color:white}
-.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
-.item:last-child{border:0}
-.item input[type=checkbox]{width:20px;margin:0}
-.item span{flex:1;overflow-wrap:anywhere}
-.small{font-size:13px;color:#778174}
-.hidden{display:none}
-.row{display:flex;gap:8px;align-items:center}
+body{
+margin:0;
+background:var(--bg);
+color:var(--dark);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+header{
+background:var(--sage);
+padding:26px 20px
+}
+header h1{
+margin:0;
+font-size:28px;
+letter-spacing:3px
+}
+header p{
+margin:8px 0 0;
+color:var(--muted);
+letter-spacing:1px
+}
+main{
+max-width:850px;
+margin:auto;
+padding:14px
+}
+nav{
+display:flex;
+gap:7px;
+position:sticky;
+top:0;
+background:var(--bg);
+padding:8px 0;
+z-index:2
+}
+nav button{
+flex:1;
+border:0;
+border-radius:16px;
+padding:12px 3px;
+background:#cbd5c5;
+color:var(--dark)
+}
+nav button.active,.action{
+background:var(--green);
+color:white
+}
+.card{
+background:var(--card);
+border-radius:23px;
+padding:20px;
+margin:15px 0;
+box-shadow:0 4px 16px #00000008
+}
+h2{margin:0 0 10px}
+p.sub{color:var(--muted)}
+input,textarea{
+font:inherit;
+border:1.5px solid var(--line);
+border-radius:14px;
+padding:13px;
+background:white;
+color:var(--dark);
+width:100%;
+margin:5px 0
+}
+textarea{min-height:100px}
+.action{
+border:0;
+border-radius:15px;
+padding:12px 17px;
+font:inherit;
+cursor:pointer
+}
+.row{display:flex;gap:8px}
 .row input{flex:1}
-.row button{white-space:nowrap}
-.save{margin-top:6px}
+.item{
+display:flex;
+align-items:center;
+gap:10px;
+border-top:1px solid #eee;
+padding:12px 0
+}
+.item .txt{
+flex:1;
+overflow-wrap:anywhere
+}
+.item.done .txt{
+text-decoration:line-through;
+opacity:.6
+}
+.item input[type=checkbox]{
+width:24px;
+height:24px;
+margin:0
+}
+.del{
+border:0;
+background:var(--green);
+color:white;
+border-radius:10px;
+padding:7px 12px
+}
+.hidden{display:none!important}
+.notice{
+background:#f5f1e5;
+padding:10px;
+border-radius:12px;
+margin-top:10px
+}
+.small{
+color:var(--muted);
+font-size:13px
+}
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px
+}
+@media(max-width:500px){
+nav button{font-size:13px}
+.card{padding:17px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🔐 HOVEDVAKTA</h1>
-<div class="subtitle">FELLES KONTROLLSENTRAL · AVDELING HJEM</div>
+<p>FELLES KONTROLLSENTRAL · AVDELING HJEM</p>
 </header>
+
 <main>
+
+<section id="auth" class="card">
+<h2>🔑 Logg inn</h2>
+<p class="sub">Logg inn for å åpne deres felles kontrollsentral.</p>
+
+<input id="email" type="email" placeholder="E-postadresse">
+<input id="password" type="password" placeholder="Passord">
+
+<button class="action" id="login">Logg inn</button>
+<button class="action" id="signup" style="background:#9aa996">
+Opprett konto
+</button>
+
+<div id="msg" class="notice"></div>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="top">
+<span class="small" id="who"></span>
+<button class="action" id="logout">Logg ut</button>
+</div>
+
 <nav>
-<button class="active" onclick="show('home',this)">🏠 Hjem</button>
-<button onclick="show('shopping',this)">🛒 Handel</button>
-<button onclick="show('tasks',this)">🧹 Oppgaver</button>
-<button onclick="show('love',this)">❤️ Oss</button>
+<button class="active" data-tab="home">🏠 Hjem</button>
+<button data-tab="shopping">🛒 Handel</button>
+<button data-tab="tasks">🧹 Oppgaver</button>
+<button data-tab="us">❤️ Oss</button>
 </nav>
 
-<section id="home">
+<div id="home" class="tab">
+
 <div class="card">
 <h2>Velkommen til kontrollsentralen 🌿</h2>
 <p>Alt under kontroll. Nesten.</p>
-<label class="small" for="status">📣 Dagens status</label>
+
+<h3>📣 Dagens status</h3>
 <textarea id="status" placeholder="Hvordan står det til i kontrollsentralen?"></textarea>
-<button class="save" onclick="saveText('status','status','Status lagret 💚')">Lagre status</button>
+<button class="action" id="saveStatus">Lagre status</button>
 </div>
 
 <div class="card">
 <h2>📁 Saksoversikt</h2>
-<p class="small">Avtaler, planer og viktige saker.</p>
+<p class="sub">Avtaler, planer og viktige saker.</p>
+
 <div class="row">
-<input id="appointmentInput" placeholder="Legg inn avtale eller plan">
-<button onclick="addToList('appointments','appointmentInput','appointmentsList')">Legg til</button>
+<input id="plan" placeholder="Legg inn avtale eller plan">
+<button class="action" id="addPlan">Legg til</button>
 </div>
-<div id="appointmentsList"></div>
+
+<div id="plans"></div>
 </div>
 
 <div class="card">
 <h2>🔎 Etterlyst</h2>
-<p class="small">Ønsker, drømmer og ting dere vil ha.</p>
+<p class="sub">Ønsker, drømmer og ting dere vil ha.</p>
+
 <div class="row">
-<input id="wishInput" placeholder="Hva er etterlyst?">
-<button onclick="addToList('wishes','wishInput','wishesList')">Legg til</button>
+<input id="wish" placeholder="Hva er etterlyst?">
+<button class="action" id="addWish">Legg til</button>
 </div>
-<div id="wishesList"></div>
+
+<div id="wishes"></div>
 </div>
 
 <div class="card">
-<h2>🐣 Operasjon Mini</h2>
-<p class="small">Et valgfritt rom for reisen mot familieforøkelse.</p>
-<textarea id="miniNotes" placeholder="Notater, tanker, planer eller små milepæler…"></textarea>
-<button class="save" onclick="saveText('miniNotes','miniNotes','Notat lagret 💚')">Lagre notat</button>
+<h2>🥚 Operasjon Mini</h2>
+<textarea id="mini" placeholder="Valgfritt felles rom for tanker og notater"></textarea>
+<button class="action" id="saveMini">Lagre</button>
 </div>
 
 <div class="card">
-<h2>🔒 Lukket avdeling</h2>
-<textarea id="notes" placeholder="Private notater (kun lagret på denne telefonen)"></textarea>
-<button onclick="saveText('notes','notes','Notatet er lagret på denne telefonen.')">Lagre privat notat</button>
+<h2>🔒 Private notater</h2>
+<p class="sub">Lagres kun lokalt på denne telefonen/nettleseren.</p>
+<textarea id="private" placeholder="Bare for dine øyne…"></textarea>
+<button class="action" id="savePrivate">Lagre privat</button>
 </div>
-</section>
 
-<section id="shopping" class="hidden">
+</div>
+
+<div id="shopping" class="tab hidden">
 <div class="card">
 <h2>🛒 Beslaglagt gods</h2>
-<div class="row">
-<input id="itemInput" placeholder="Hva må kjøpes?">
-<button onclick="addToList('items','itemInput','items')">Legg til</button>
-</div>
-<div id="items"></div>
-</div>
-</section>
+<p class="sub">Felles handleliste.</p>
 
-<section id="tasks" class="hidden">
+<div class="row">
+<input id="shop" placeholder="Hva må handles?">
+<button class="action" id="addShop">Legg til</button>
+</div>
+
+<div id="shops"></div>
+</div>
+</div>
+
+<div id="tasks" class="tab hidden">
 <div class="card">
 <h2>🧹 Samfunnstjeneste</h2>
+<p class="sub">Oppgaver i hjemmets tjeneste.</p>
+
 <div class="row">
-<input id="taskInput" placeholder="Legg til en oppgave">
-<button onclick="addToList('tasks','taskInput','tasksList')">Legg til</button>
+<input id="task" placeholder="Ny oppgave">
+<button class="action" id="addTask">Legg til</button>
 </div>
+
 <div id="tasksList"></div>
 </div>
-</section>
-
-<section id="love" class="hidden">
-<div class="card">
-<h2>❤️ Hemmelig oppdrag</h2>
-<div class="row">
-<input id="dateInput" placeholder="Date-idé">
-<button onclick="addToList('dates','dateInput','dates')">Lagre idé</button>
 </div>
+
+<div id="us" class="tab hidden">
+<div class="card">
+<h2>❤️ Oss</h2>
+<p class="sub">Små ting som holder oss nær.</p>
+
+<h3>💌 Felles notat</h3>
+<textarea id="usnote" placeholder="Noe dere vil huske eller dele"></textarea>
+<button class="action" id="saveUs">Lagre</button>
+
+<h3>🎯 Hemmelig oppdrag</h3>
+
+<div class="row">
+<input id="date" placeholder="Dateidé eller hyggelig oppdrag">
+<button class="action" id="addDate">Legg til</button>
+</div>
+
 <div id="dates"></div>
 </div>
-
-<div class="card">
-<h2>💕 Påminnelse</h2>
-<p>Husk at dere er på samme lag, også når oppvasken står som en åstedssikring.</p>
 </div>
+
 </section>
 </main>
 
 <script>
-function show(id,btn){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+const URL='https://gdvlhvaqrmjjxehllloc.supabase.co';
+const KEY='sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4';
+const HOUSE='9db869ac-6af0-4583-b2b3-6e42c505f608';
+
+const db=supabase.createClient(URL,KEY);
+
+let user,items=[];
+
+const $=id=>document.getElementById(id);
+
+function say(t){
+$('msg').textContent=t
 }
 
-function get(key){
-try{
-return JSON.parse(localStorage.getItem(key)||'[]');
-}catch(e){
-return [];
-}
+function privKey(){
+return 'hovedvakta-private-'+user.id
 }
 
-function put(key,val){
-localStorage.setItem(key,JSON.stringify(val));
+async function load(){
+let {data,error}=await db
+.from('shared_items')
+.select('*')
+.eq('household_id',HOUSE)
+.order('created_at');
+
+if(error){
+alert('Feil ved henting: '+error.message);
+return
 }
 
-function render(key,el){
-el.innerHTML='';
-get(key).forEach((v,i)=>{
+items=data||[];
+render()
+}
+
+function list(kind,target,checks=false){
+let out=$(target);
+out.innerHTML='';
+
+items.filter(x=>x.kind===kind).forEach(x=>{
 let d=document.createElement('div');
-d.className='item';
+d.className='item'+(x.completed?' done':'');
 
-let cb=document.createElement('input');
-cb.type='checkbox';
+if(checks){
+let c=document.createElement('input');
+c.type='checkbox';
+c.checked=!!x.completed;
+c.onchange=()=>toggle(x);
+d.append(c)
+}
 
-let span=document.createElement('span');
-span.textContent=v;
+let t=document.createElement('span');
+t.className='txt';
+t.textContent=x.title+(x.details?' — '+x.details:'');
+d.append(t);
 
-let del=document.createElement('button');
-del.textContent='×';
-del.style.cssText='margin-left:auto;padding:6px 10px';
+let b=document.createElement('button');
+b.className='del';
+b.textContent='×';
+b.onclick=()=>remove(x);
+d.append(b);
 
-del.onclick=()=>{
-let a=get(key);
-a.splice(i,1);
-put(key,a);
-render(key,el);
+out.append(d)
+})
+}
+
+function render(){
+$('status').value=items.find(x=>x.kind==='status')?.details||'';
+$('mini').value=items.find(x=>x.kind==='mini')?.details||'';
+$('usnote').value=items.find(x=>x.kind==='us')?.details||'';
+
+list('plan','plans');
+list('wish','wishes');
+list('shopping','shops',true);
+list('task','tasksList',true);
+list('date','dates')
+}
+
+async function add(kind,title,details=''){
+title=title.trim();
+if(!title)return;
+
+let {error}=await db.from('shared_items').insert({
+household_id:HOUSE,
+kind,
+title,
+details,
+completed:false,
+created_by:user.id
+});
+
+if(error){
+alert('Lagring feilet: '+error.message);
+return
+}
+
+load()
+}
+
+async function singleton(kind,title,details){
+for(let x of items.filter(x=>x.kind===kind)){
+let {error}=await db.from('shared_items').delete().eq('id',x.id);
+if(error){
+alert(error.message);
+return
+}
+}
+
+let {error}=await db.from('shared_items').insert({
+household_id:HOUSE,
+kind,
+title,
+details,
+completed:false,
+created_by:user.id
+});
+
+if(error)alert(error.message);
+else load()
+}
+
+async function remove(x){
+if(!confirm('Slette dette?'))return;
+
+let {error}=await db.from('shared_items').delete().eq('id',x.id);
+
+if(error)alert(error.message);
+else load()
+}
+
+async function toggle(x){
+let {error}=await db.from('shared_items').delete().eq('id',x.id);
+
+if(error){
+alert('Kan ikke oppdatere: '+error.message);
+load();
+return
+}
+
+let {error:e}=await db.from('shared_items').insert({
+household_id:HOUSE,
+kind:x.kind,
+title:x.title,
+details:x.details,
+completed:!x.completed,
+created_by:user.id
+});
+
+if(e)alert(e.message);
+load()
+}
+
+function show(u){
+user=u;
+
+$('auth').classList.add('hidden');
+$('app').classList.remove('hidden');
+
+$('who').textContent='Innlogget: '+u.email;
+
+$('private').value=localStorage.getItem(privKey())||'';
+
+load()
+}
+
+$('login').onclick=async()=>{
+let {data,error}=await db.auth.signInWithPassword({
+email:$('email').value,
+password:$('password').value
+});
+
+if(error)say(error.message);
+else show(data.user)
 };
 
-d.append(cb,span,del);
-el.appendChild(d);
-});
-}
-
-function addToList(key,inputId,elId){
-let input=document.getElementById(inputId);
-if(!input.value.trim())return;
-
-let a=get(key);
-a.push(input.value.trim());
-put(key,a);
-input.value='';
-
-render(key,document.getElementById(elId));
-}
-
-function saveText(inputId,key,message){
-localStorage.setItem(key,document.getElementById(inputId).value);
-alert(message);
-}
-
-['status','miniNotes','notes'].forEach(id=>{
-document.getElementById(id).value=localStorage.getItem(id)||'';
+$('signup').onclick=async()=>{
+let {data,error}=await db.auth.signUp({
+email:$('email').value,
+password:$('password').value
 });
 
-render('appointments',document.getElementById('appointmentsList'));
-render('wishes',document.getElementById('wishesList'));
-render('items',document.getElementById('items'));
-render('tasks',document.getElementById('tasksList'));
-render('dates',document.getElementById('dates'));
+if(error)say(error.message);
+else say('Konto opprettet. Hvis e-postbekreftelse er aktivert, bekreft e-posten og logg inn.')
+};
+
+$('logout').onclick=async()=>{
+await db.auth.signOut();
+location.reload()
+};
+
+document.querySelectorAll('nav button').forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+
+document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+$(b.dataset.tab).classList.remove('hidden')
+}
+});
+
+$('saveStatus').onclick=()=>singleton('status','Dagens status',$('status').value);
+
+$('addPlan').onclick=()=>{
+add('plan',$('plan').value);
+$('plan').value=''
+};
+
+$('addWish').onclick=()=>{
+add('wish',$('wish').value);
+$('wish').value=''
+};
+
+$('saveMini').onclick=()=>singleton('mini','Operasjon Mini',$('mini').value);
+
+$('savePrivate').onclick=()=>{
+localStorage.setItem(privKey(),$('private').value);
+alert('Lagret privat på denne enheten.')
+};
+
+$('addShop').onclick=()=>{
+add('shopping',$('shop').value);
+$('shop').value=''
+};
+
+$('addTask').onclick=()=>{
+add('task',$('task').value);
+$('task').value=''
+};
+
+$('saveUs').onclick=()=>singleton('us','Oss',$('usnote').value);
+
+$('addDate').onclick=()=>{
+add('date',$('date').value);
+$('date').value=''
+};
+
+db.auth.getSession().then(({data})=>{
+if(data.session)show(data.session.user)
+});
 </script>
+
 </body>
 </html>
