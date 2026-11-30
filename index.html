@@ -309,8 +309,12 @@ nav button{font-size:12px;padding:11px 2px}
 "use strict";
 
 /* SUPABASE */
-const URL = "https://gdvlhvaqrmjjxehllloc.supabase.co";
-const KEY = "sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4";
+
+/* Viktig: Vi bruker ikke variabelnavnet URL,
+   fordi URL er en innebygd funksjon i nettleseren. */
+
+const SUPABASE_URL = "https://gdvlhvaqrmjjxehllloc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4";
 const HOUSE = "9db869ac-6af0-4583-b2b3-6e42c505f608";
 
 const $ = id => document.getElementById(id);
@@ -362,33 +366,33 @@ function privKey(){
 return "hovedvakta-private-"+user.id;
 }
 
-  
 /* OPPSTART */
 
 function startup(){
-  try {
-    if (!window.supabase) {
-      say("FEIL: Supabase-biblioteket er ikke lastet inn.");
-      return;
-    }
+try{
 
-say("URL-test: [" + URL + "]");
-
-db = window.supabase.createClient(URL, KEY);
-say("Supabase startet OK! ✅");
-    
-
-  } catch (e) {
-    say("KONKRET FEIL: " + e.message);
-  }
+if(!window.supabase){
+say("FEIL: Supabase-biblioteket er ikke lastet inn.");
+return;
 }
 
+db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+say("Supabase startet OK! ✅");
+
+}catch(e){
+
+say("KONKRET FEIL: "+e.message);
+console.error("Supabase oppstart:",e);
+
+}
+}
 
 /* DATA */
 
 async function load(){
 
-if(!db || !user) return;
+if(!db||!user)return;
 
 let {data,error}=await db
 .from("shared_items")
@@ -765,7 +769,7 @@ load();
 $("login").onclick=async()=>{
 
 if(!db){
-say("Supabase er ikke startet. "+(window.supabase?"Kontroller URL og nøkkel.":"Supabase-biblioteket mangler."));
+say("Supabase er ikke startet. "+(window.supabase?"Kontroller Supabase-oppsettet.":"Supabase-biblioteket mangler."));
 return;
 }
 
@@ -1024,7 +1028,7 @@ say("Session-feil: "+e.message);
 
 startup();
 session();
-  
+
 </script>
 </body>
 </html>
