@@ -365,6 +365,19 @@ return "hovedvakta-private-"+user.id;
 /* OPPSTART */
 
 function startup(){
+  try {
+    if (!window.supabase) {
+      say("FEIL: Supabase-biblioteket er ikke lastet inn.");
+      return;
+    }
+
+    db = window.supabase.createClient(URL, KEY);
+    say("Supabase startet OK! ✅");
+
+  } catch (e) {
+    say("KONKRET FEIL: " + e.message);
+  }
+}
 
 try{
 
