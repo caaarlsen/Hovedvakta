@@ -362,6 +362,7 @@ function privKey(){
 return "hovedvakta-private-"+user.id;
 }
 
+  
 /* OPPSTART */
 
 function startup(){
@@ -379,28 +380,6 @@ function startup(){
   }
 }
 
-try{
-
-if(!window.supabase){
-say("Supabase-biblioteket ble ikke lastet. Prøv å oppdatere siden.");
-return;
-}
-
-if(!URL || !URL.startsWith("https://") || !URL.includes(".supabase.co")){
-say("Supabase-URL ser feil ut. Kontroller prosjekt-URL.");
-return;
-}
-
-db = window.supabase.createClient(URL.trim(),KEY.trim());
-
-say("Klar til innlogging.");
-
-}catch(e){
-say("Oppstartsfeil: "+e.message);
-console.error("Supabase startup error:",e);
-}
-
-}
 
 /* DATA */
 
