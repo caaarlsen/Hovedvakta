@@ -14,16 +14,22 @@ h1{font-size:27px;letter-spacing:2px;margin:0}
 main{padding:18px;max-width:600px;margin:auto}
 .card{background:#fffdf8;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #00000008}
 h2{font-size:18px;margin:0 0 12px}
-button{background:#7c9078;color:white;border:0;border-radius:12px;padding:12px 16px;font-size:15px}
-input,textarea{width:100%;padding:12px;border:1px solid #d8d9cf;border-radius:10px;margin:7px 0;font-size:16px;background:#fff}
+button{background:#7c9078;color:white;border:0;border-radius:12px;padding:12px 16px;font-size:15px;cursor:pointer}
+input,textarea{width:100%;padding:12px;border:1px solid #d8d9cf;border-radius:10px;margin:7px 0;font-size:16px;background:#fff;color:#344238}
+textarea{min-height:90px;resize:vertical}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
 nav button{padding:10px 4px;font-size:12px;background:#cbd4c5;color:#354538}
 nav button.active{background:#70866c;color:white}
 .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
 .item:last-child{border:0}
 .item input[type=checkbox]{width:20px;margin:0}
+.item span{flex:1;overflow-wrap:anywhere}
 .small{font-size:13px;color:#778174}
 .hidden{display:none}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1}
+.row button{white-space:nowrap}
+.save{margin-top:6px}
 </style>
 </head>
 <body>
@@ -43,32 +49,52 @@ nav button.active{background:#70866c;color:white}
 <div class="card">
 <h2>Velkommen til kontrollsentralen 🌿</h2>
 <p>Alt under kontroll. Nesten.</p>
-<p class="small">Dagens status: Ingen alvorlige hendelser meldt.</p>
+<label class="small" for="status">📣 Dagens status</label>
+<textarea id="status" placeholder="Hvordan står det til i kontrollsentralen?"></textarea>
+<button class="save" onclick="saveText('status','status','Status lagret 💚')">Lagre status</button>
 </div>
+
 <div class="card">
 <h2>📁 Saksoversikt</h2>
-<p>Kalender og avtaler kommer her.</p>
+<p class="small">Avtaler, planer og viktige saker.</p>
+<div class="row">
+<input id="appointmentInput" placeholder="Legg inn avtale eller plan">
+<button onclick="addToList('appointments','appointmentInput','appointmentsList')">Legg til</button>
 </div>
+<div id="appointmentsList"></div>
+</div>
+
 <div class="card">
 <h2>🔎 Etterlyst</h2>
-<p>Ønskeliste og ting dere drømmer om.</p>
+<p class="small">Ønsker, drømmer og ting dere vil ha.</p>
+<div class="row">
+<input id="wishInput" placeholder="Hva er etterlyst?">
+<button onclick="addToList('wishes','wishInput','wishesList')">Legg til</button>
 </div>
+<div id="wishesList"></div>
+</div>
+
 <div class="card">
 <h2>🐣 Operasjon Mini</h2>
-<p>Et valgfritt rom for reisen mot familieforøkelse.</p>
+<p class="small">Et valgfritt rom for reisen mot familieforøkelse.</p>
+<textarea id="miniNotes" placeholder="Notater, tanker, planer eller små milepæler…"></textarea>
+<button class="save" onclick="saveText('miniNotes','miniNotes','Notat lagret 💚')">Lagre notat</button>
 </div>
+
 <div class="card">
 <h2>🔒 Lukket avdeling</h2>
-<textarea id="notes" placeholder="Private notater (kun lagret på denne telefonen i denne prototypen)"></textarea>
-<button onclick="saveNotes()">Lagre notat</button>
+<textarea id="notes" placeholder="Private notater (kun lagret på denne telefonen)"></textarea>
+<button onclick="saveText('notes','notes','Notatet er lagret på denne telefonen.')">Lagre privat notat</button>
 </div>
 </section>
 
 <section id="shopping" class="hidden">
 <div class="card">
 <h2>🛒 Beslaglagt gods</h2>
+<div class="row">
 <input id="itemInput" placeholder="Hva må kjøpes?">
-<button onclick="addItem()">Legg til</button>
+<button onclick="addToList('items','itemInput','items')">Legg til</button>
+</div>
 <div id="items"></div>
 </div>
 </section>
@@ -76,8 +102,10 @@ nav button.active{background:#70866c;color:white}
 <section id="tasks" class="hidden">
 <div class="card">
 <h2>🧹 Samfunnstjeneste</h2>
+<div class="row">
 <input id="taskInput" placeholder="Legg til en oppgave">
-<button onclick="addTask()">Legg til oppgave</button>
+<button onclick="addToList('tasks','taskInput','tasksList')">Legg til</button>
+</div>
 <div id="tasksList"></div>
 </div>
 </section>
@@ -85,16 +113,20 @@ nav button.active{background:#70866c;color:white}
 <section id="love" class="hidden">
 <div class="card">
 <h2>❤️ Hemmelig oppdrag</h2>
+<div class="row">
 <input id="dateInput" placeholder="Date-idé">
-<button onclick="addDate()">Lagre idé</button>
+<button onclick="addToList('dates','dateInput','dates')">Lagre idé</button>
+</div>
 <div id="dates"></div>
 </div>
+
 <div class="card">
 <h2>💕 Påminnelse</h2>
 <p>Husk at dere er på samme lag, også når oppvasken står som en åstedssikring.</p>
 </div>
 </section>
 </main>
+
 <script>
 function show(id,btn){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
@@ -102,40 +134,73 @@ document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
 }
-function get(key){return JSON.parse(localStorage.getItem(key)||'[]')}
-function put(key,val){localStorage.setItem(key,JSON.stringify(val))}
-function render(key,el,remove){
+
+function get(key){
+try{
+return JSON.parse(localStorage.getItem(key)||'[]');
+}catch(e){
+return [];
+}
+}
+
+function put(key,val){
+localStorage.setItem(key,JSON.stringify(val));
+}
+
+function render(key,el){
 el.innerHTML='';
 get(key).forEach((v,i)=>{
-let d=document.createElement('div');d.className='item';
-d.innerHTML='<input type="checkbox"><span></span><button style="margin-left:auto;padding:6px 10px">×</button>';
-d.querySelector('span').textContent=v;
-d.querySelector('button').onclick=()=>{let a=get(key);a.splice(i,1);put(key,a);render(key,el)};
+let d=document.createElement('div');
+d.className='item';
+
+let cb=document.createElement('input');
+cb.type='checkbox';
+
+let span=document.createElement('span');
+span.textContent=v;
+
+let del=document.createElement('button');
+del.textContent='×';
+del.style.cssText='margin-left:auto;padding:6px 10px';
+
+del.onclick=()=>{
+let a=get(key);
+a.splice(i,1);
+put(key,a);
+render(key,el);
+};
+
+d.append(cb,span,del);
 el.appendChild(d);
 });
 }
-function addItem(){let i=document.getElementById('itemInput');if(!i.value.trim())return;let a=get('items');a.push(i.value.trim());put('items',a);i.value='';render('items',document.getElementById('items'))}
-function addTask(){let i=document.getElementById('taskInput');if(!i.value.trim())return;let a=get('tasks');a.push(i.value.trim());put('tasks',a);i.value='';render('tasks',document.getElementById('tasksList'))}
-function addDate(){let i=document.getElementById('dateInput');if(!i.value.trim())return;let a=get('dates');a.push(i.value.trim());put('dates',a);i.value='';render('dates',document.getElementById('dates'))}
-function saveNotes(){localStorage.setItem('notes',document.getElementById('notes').value);alert('Notatet er lagret på denne telefonen.')}
-document.getElementById('notes').value=localStorage.getItem('notes')||'';
+
+function addToList(key,inputId,elId){
+let input=document.getElementById(inputId);
+if(!input.value.trim())return;
+
+let a=get(key);
+a.push(input.value.trim());
+put(key,a);
+input.value='';
+
+render(key,document.getElementById(elId));
+}
+
+function saveText(inputId,key,message){
+localStorage.setItem(key,document.getElementById(inputId).value);
+alert(message);
+}
+
+['status','miniNotes','notes'].forEach(id=>{
+document.getElementById(id).value=localStorage.getItem(id)||'';
+});
+
+render('appointments',document.getElementById('appointmentsList'));
+render('wishes',document.getElementById('wishesList'));
 render('items',document.getElementById('items'));
 render('tasks',document.getElementById('tasksList'));
 render('dates',document.getElementById('dates'));
 </script>
-  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://gdvlhvaqrmjjxehllloc.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4";
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-
 </body>
 </html>
