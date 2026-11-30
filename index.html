@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="no">
 <head>
@@ -16,6 +17,8 @@
 --card:#fffdf8;
 --muted:#7c8979;
 --line:#d8d9cf;
+--blue:#7895b7;
+--orange:#d5a16b;
 }
 *{box-sizing:border-box}
 body{
@@ -91,9 +94,7 @@ padding:12px 17px;
 font:inherit;
 cursor:pointer;
 }
-.action:disabled{
-opacity:.6;
-}
+.action:disabled{opacity:.6}
 .row{display:flex;gap:8px}
 .row input{flex:1}
 .item{
@@ -142,9 +143,163 @@ justify-content:space-between;
 align-items:center;
 gap:10px;
 }
+
+/* KALENDER */
+
+.calendar{
+margin-top:15px;
+background:#f8f7f1;
+border-radius:20px;
+padding:12px;
+}
+.calendar-header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:6px;
+margin-bottom:12px;
+}
+.calendar-header h3{
+margin:0;
+text-align:center;
+font-size:18px;
+flex:1;
+}
+.cal-nav{
+border:0;
+background:var(--sage);
+color:var(--dark);
+width:40px;
+height:40px;
+border-radius:13px;
+font-size:22px;
+cursor:pointer;
+}
+.today-btn{
+border:0;
+background:var(--green);
+color:white;
+border-radius:12px;
+padding:9px 12px;
+font-size:13px;
+}
+.calendar-grid{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:4px;
+}
+.weekday{
+text-align:center;
+font-size:12px;
+color:var(--muted);
+padding:6px 0;
+font-weight:600;
+}
+.day{
+min-height:54px;
+border:0;
+background:white;
+border-radius:12px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:5px;
+cursor:pointer;
+color:var(--dark);
+padding:5px 2px;
+}
+.day.other{
+opacity:.35;
+}
+.day.selected{
+background:#dce4d6;
+outline:2px solid var(--green);
+}
+.day.today .number{
+background:var(--green);
+color:white;
+border-radius:50%;
+width:26px;
+height:26px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.day .number{
+font-size:14px;
+}
+.dots{
+display:flex;
+gap:3px;
+min-height:6px;
+justify-content:center;
+}
+.dot{
+width:6px;
+height:6px;
+border-radius:50%;
+background:var(--blue);
+}
+.dot.plan{background:var(--blue)}
+.dot.date{background:var(--orange)}
+.dot.task{background:var(--green)}
+.calendar-legend{
+display:flex;
+gap:12px;
+justify-content:center;
+flex-wrap:wrap;
+margin-top:12px;
+font-size:12px;
+color:var(--muted);
+}
+.legend-item{
+display:flex;
+align-items:center;
+gap:5px;
+}
+.legend-dot{
+width:8px;
+height:8px;
+border-radius:50%;
+}
+.selected-date-title{
+margin:20px 0 8px;
+font-size:17px;
+}
+.calendar-empty{
+text-align:center;
+padding:18px;
+color:var(--muted);
+background:#f8f7f1;
+border-radius:15px;
+}
+.plan-form{
+margin-top:15px;
+padding:14px;
+background:#f5f4ee;
+border-radius:16px;
+}
+.plan-form input{
+margin-bottom:8px;
+}
+.plan-date{
+font-size:12px;
+color:var(--muted);
+margin-top:5px;
+}
+.undated{
+margin-top:22px;
+padding-top:15px;
+border-top:1px solid var(--line);
+}
 @media(max-width:500px){
 nav button{font-size:13px}
 .card{padding:17px}
+.day{min-height:47px}
+.calendar{padding:8px}
+.calendar-grid{gap:3px}
+.calendar-header h3{font-size:16px}
 }
 </style>
 </head>
@@ -198,14 +353,51 @@ Opprett konto
 <button class="action" type="button" id="saveStatus">Lagre status</button>
 </div>
 
+<!-- NY KALENDERVISNING -->
 <div class="card">
 <h2>📁 Saksoversikt</h2>
-<p class="sub">Avtaler, planer og viktige saker.</p>
-<div class="row">
-<input id="plan" placeholder="Legg inn avtale eller plan">
-<button class="action" type="button" id="addPlan">Legg til</button>
+<p class="sub">Avtaler, planer og viktige saker – samlet i kalenderen.</p>
+
+<div class="calendar">
+
+<div class="calendar-header">
+<button class="cal-nav" id="prevMonth" type="button">‹</button>
+<h3 id="monthTitle"></h3>
+<button class="cal-nav" id="nextMonth" type="button">›</button>
 </div>
-<div id="plans"></div>
+
+<div style="text-align:center;margin-bottom:10px">
+<button class="today-btn" id="goToday" type="button">📅 I dag</button>
+</div>
+
+<div class="calendar-grid" id="calendarGrid"></div>
+
+<div class="calendar-legend">
+<div class="legend-item">
+<span class="legend-dot" style="background:var(--blue)"></span>
+Plan
+</div>
+<div class="legend-item">
+<span class="legend-dot" style="background:var(--orange)"></span>
+Date
+</div>
+</div>
+
+<h3 class="selected-date-title" id="selectedDateTitle"></h3>
+<div id="selectedPlans"></div>
+
+<div class="plan-form">
+<h3 style="margin-top:0">➕ Legg til sak</h3>
+<input id="plan" placeholder="Hva skal skje?">
+<input id="planDate" type="date">
+<button class="action" type="button" id="addPlan">Legg til i kalender</button>
+</div>
+
+<div class="undated">
+<h3>📌 Udatert</h3>
+<p class="small">Saker som ikke har fått en dato ennå.</p>
+<div id="undatedPlans"></div>
+</div>
 </div>
 
 <div class="card">
@@ -281,9 +473,7 @@ Opprett konto
 <script>
 "use strict";
 
-/* ==============================
-   SUPABASE KONFIGURASJON
-============================== */
+/* SUPABASE */
 
 const SUPABASE_URL =
 "https://gdvlhvaqrmjjxehllloc.supabase.co";
@@ -294,15 +484,18 @@ const SUPABASE_KEY =
 const HOUSEHOLD_ID =
 "9db869ac-6af0-4583-b2b3-6e42c505f608";
 
-/* ==============================
-   OPPSTART
-============================== */
+/* OPPSTART */
 
 const $ = id => document.getElementById(id);
 
 let db = null;
 let user = null;
 let items = [];
+
+let currentMonth = new Date();
+currentMonth.setDate(1);
+
+let selectedDate = new Date();
 
 function say(message){
   const box = $("msg");
@@ -314,13 +507,7 @@ function startup(){
   try {
 
     if(!window.supabase){
-      say("FEIL: Supabase-biblioteket kunne ikke lastes. Kontroller internett og oppdater siden.");
-      return;
-    }
-
-    if(!SUPABASE_URL.startsWith("https://") ||
-       !SUPABASE_URL.endsWith(".supabase.co")){
-      say("FEIL: Supabase-adressen er ugyldig.");
+      say("FEIL: Supabase-biblioteket kunne ikke lastes.");
       return;
     }
 
@@ -339,23 +526,72 @@ function startup(){
   }
 }
 
-/* ==============================
-   PRIVATE NOTATER
-============================== */
+/* DATOHJELP */
+
+function dateKey(date){
+
+  return date.getFullYear() + "-" +
+    String(date.getMonth()+1).padStart(2,"0") + "-" +
+    String(date.getDate()).padStart(2,"0");
+
+}
+
+function parseDate(value){
+
+  if(!value) return null;
+
+  if(value.includes("T")){
+    return new Date(value);
+  }
+
+  const parts = value.split("-");
+  return new Date(
+    Number(parts[0]),
+    Number(parts[1])-1,
+    Number(parts[2])
+  );
+
+}
+
+function itemDate(x){
+
+  if(!x.due_at) return null;
+
+  return dateKey(new Date(x.due_at));
+
+}
+
+function norwegianDate(date){
+
+  return date.toLocaleDateString("no-NO",{
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+
+}
+
+function monthName(date){
+
+  return date.toLocaleDateString("no-NO",{
+    month:"long",
+    year:"numeric"
+  });
+
+}
+
+/* PRIVATE NOTATER */
 
 function privKey(){
   return "hovedvakta-private-" + user.id;
 }
 
-/* ==============================
-   HENT FELLES DATA
-============================== */
+/* HENT DATA */
 
 async function load(){
 
-  if(!db || !user){
-    return;
-  }
+  if(!db || !user) return;
 
   try {
 
@@ -380,9 +616,7 @@ async function load(){
   }
 }
 
-/* ==============================
-   VIS LISTE
-============================== */
+/* VANLIGE LISTER */
 
 function list(kind,target,checks=false){
 
@@ -421,9 +655,207 @@ function list(kind,target,checks=false){
   });
 }
 
-/* ==============================
-   RENDER
-============================== */
+/* KALENDER */
+
+function renderCalendar(){
+
+  const grid = $("calendarGrid");
+  grid.innerHTML = "";
+
+  $("monthTitle").textContent = monthName(currentMonth);
+
+  const weekdays = ["Man","Tir","Ons","Tor","Fre","Lør","Søn"];
+
+  weekdays.forEach(day => {
+
+    const w = document.createElement("div");
+    w.className = "weekday";
+    w.textContent = day;
+    grid.append(w);
+
+  });
+
+  const firstDay = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  );
+
+  let offset = firstDay.getDay()-1;
+  if(offset < 0) offset = 6;
+
+  const start = new Date(firstDay);
+  start.setDate(start.getDate()-offset);
+
+  const todayKey = dateKey(new Date());
+  const selectedKey = dateKey(selectedDate);
+
+  for(let i=0;i<42;i++){
+
+    const dayDate = new Date(start);
+    dayDate.setDate(start.getDate()+i);
+
+    const key = dateKey(dayDate);
+
+    const dayItems = items.filter(x =>
+      x.kind === "plan" &&
+      itemDate(x) === key
+    );
+
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "day";
+
+    if(dayDate.getMonth() !== currentMonth.getMonth()){
+      b.classList.add("other");
+    }
+
+    if(key === todayKey){
+      b.classList.add("today");
+    }
+
+    if(key === selectedKey){
+      b.classList.add("selected");
+    }
+
+    const number = document.createElement("span");
+    number.className = "number";
+    number.textContent = dayDate.getDate();
+    b.append(number);
+
+    const dots = document.createElement("div");
+    dots.className = "dots";
+
+    dayItems.slice(0,4).forEach(item => {
+
+      const dot = document.createElement("span");
+      dot.className = "dot";
+
+      dots.append(dot);
+
+    });
+
+    b.append(dots);
+
+    b.onclick = () => {
+
+      selectedDate = new Date(dayDate);
+      currentMonth = new Date(
+        dayDate.getFullYear(),
+        dayDate.getMonth(),
+        1
+      );
+
+      $("planDate").value = dateKey(selectedDate);
+
+      renderCalendar();
+      renderSelectedPlans();
+
+    };
+
+    grid.append(b);
+
+  }
+
+}
+
+/* VALGT DATO */
+
+function renderSelectedPlans(){
+
+  const key = dateKey(selectedDate);
+
+  $("selectedDateTitle").textContent =
+    "📌 " + norwegianDate(selectedDate);
+
+  const out = $("selectedPlans");
+  out.innerHTML = "";
+
+  const dayItems = items.filter(x =>
+    x.kind === "plan" &&
+    itemDate(x) === key
+  );
+
+  if(dayItems.length === 0){
+
+    const empty = document.createElement("div");
+    empty.className = "calendar-empty";
+    empty.textContent = "Ingen saker på denne datoen 🌿";
+    out.append(empty);
+
+  } else {
+
+    dayItems.forEach(x => {
+
+      const d = document.createElement("div");
+      d.className = "item";
+
+      const t = document.createElement("span");
+      t.className = "txt";
+      t.textContent = "📌 " + x.title;
+      d.append(t);
+
+      const b = document.createElement("button");
+      b.className = "del";
+      b.type = "button";
+      b.textContent = "×";
+      b.onclick = () => remove(x);
+
+      d.append(b);
+      out.append(d);
+
+    });
+
+  }
+
+}
+
+/* UDATED */
+
+function renderUndated(){
+
+  const out = $("undatedPlans");
+  out.innerHTML = "";
+
+  const undated = items.filter(x =>
+    x.kind === "plan" && !x.due_at
+  );
+
+  if(undated.length === 0){
+
+    const empty = document.createElement("p");
+    empty.className = "small";
+    empty.textContent = "Ingen udatert saker.";
+    out.append(empty);
+
+    return;
+
+  }
+
+  undated.forEach(x => {
+
+    const d = document.createElement("div");
+    d.className = "item";
+
+    const t = document.createElement("span");
+    t.className = "txt";
+    t.textContent = "📌 " + x.title;
+    d.append(t);
+
+    const b = document.createElement("button");
+    b.className = "del";
+    b.type = "button";
+    b.textContent = "×";
+    b.onclick = () => remove(x);
+
+    d.append(b);
+    out.append(d);
+
+  });
+
+}
+
+/* RENDER ALT */
 
 function render(){
 
@@ -436,19 +868,20 @@ function render(){
   $("usnote").value =
     items.find(x => x.kind === "us")?.details || "";
 
-  list("plan","plans");
   list("wish","wishes");
   list("shopping","shops",true);
   list("task","tasksList",true);
   list("date","dates");
 
+  renderCalendar();
+  renderSelectedPlans();
+  renderUndated();
+
 }
 
-/* ==============================
-   LEGG TIL
-============================== */
+/* LEGG TIL */
 
-async function add(kind,title,details=""){
+async function add(kind,title,details="",dueAt=null){
 
   title = title.trim();
 
@@ -462,12 +895,13 @@ async function add(kind,title,details=""){
   const {error} = await db
     .from("shared_items")
     .insert({
-      household_id: HOUSEHOLD_ID,
-      kind: kind,
-      title: title,
-      details: details,
-      completed: false,
-      created_by: user.id
+      household_id:HOUSEHOLD_ID,
+      kind:kind,
+      title:title,
+      details:details,
+      due_at:dueAt,
+      completed:false,
+      created_by:user.id
     });
 
   if(error){
@@ -478,9 +912,7 @@ async function add(kind,title,details=""){
   await load();
 }
 
-/* ==============================
-   LAGRE ENKELT FELT
-============================== */
+/* LAGRE ENKELT FELT */
 
 async function singleton(kind,title,details){
 
@@ -502,12 +934,12 @@ async function singleton(kind,title,details){
   const {error} = await db
     .from("shared_items")
     .insert({
-      household_id: HOUSEHOLD_ID,
-      kind: kind,
-      title: title,
-      details: details,
-      completed: false,
-      created_by: user.id
+      household_id:HOUSEHOLD_ID,
+      kind:kind,
+      title:title,
+      details:details,
+      completed:false,
+      created_by:user.id
     });
 
   if(error){
@@ -517,9 +949,7 @@ async function singleton(kind,title,details){
   }
 }
 
-/* ==============================
-   SLETT
-============================== */
+/* SLETT */
 
 async function remove(x){
 
@@ -537,15 +967,13 @@ async function remove(x){
   }
 }
 
-/* ==============================
-   CHECKLIST
-============================== */
+/* CHECKLIST */
 
 async function toggle(x){
 
   const {error} = await db
     .from("shared_items")
-    .update({completed: !x.completed})
+    .update({completed:!x.completed})
     .eq("id",x.id);
 
   if(error){
@@ -555,9 +983,7 @@ async function toggle(x){
   await load();
 }
 
-/* ==============================
-   VIS APP
-============================== */
+/* VIS APP */
 
 function show(u){
 
@@ -574,16 +1000,14 @@ function show(u){
   load();
 }
 
-/* ==============================
-   LOGG INN
-============================== */
+/* LOGG INN */
 
 $("login").addEventListener("click",async function(){
 
   say("Forsøker å logge inn...");
 
   if(!db){
-    say("Supabase er ikke startet. Oppstartsfeil: kontroller adressen.");
+    say("Supabase er ikke startet.");
     return;
   }
 
@@ -600,8 +1024,8 @@ $("login").addEventListener("click",async function(){
   try {
 
     const {data,error} = await db.auth.signInWithPassword({
-      email: email,
-      password: password
+      email:email,
+      password:password
     });
 
     if(error){
@@ -626,16 +1050,14 @@ $("login").addEventListener("click",async function(){
 
 });
 
-/* ==============================
-   OPPRETT KONTO
-============================== */
+/* OPPRETT KONTO */
 
 $("signup").addEventListener("click",async function(){
 
   say("Forsøker å opprette konto...");
 
   if(!db){
-    say("Supabase er ikke startet. Oppstartsfeil.");
+    say("Supabase er ikke startet.");
     return;
   }
 
@@ -657,8 +1079,8 @@ $("signup").addEventListener("click",async function(){
   try {
 
     const {data,error} = await db.auth.signUp({
-      email: email,
-      password: password
+      email:email,
+      password:password
     });
 
     if(error){
@@ -670,7 +1092,7 @@ $("signup").addEventListener("click",async function(){
       say("Konto opprettet og innlogget!");
       show(data.user);
     } else {
-      say("Konto opprettet! Sjekk e-posten din dersom bekreftelse kreves. Deretter kan du logge inn.");
+      say("Konto opprettet! Sjekk e-posten dersom bekreftelse kreves.");
     }
 
   } catch(error) {
@@ -685,9 +1107,7 @@ $("signup").addEventListener("click",async function(){
 
 });
 
-/* ==============================
-   LOGG UT
-============================== */
+/* LOGG UT */
 
 $("logout").addEventListener("click",async function(){
 
@@ -699,9 +1119,7 @@ $("logout").addEventListener("click",async function(){
 
 });
 
-/* ==============================
-   NAVIGASJON
-============================== */
+/* NAVIGASJON */
 
 document.querySelectorAll("nav button").forEach(b => {
 
@@ -721,17 +1139,106 @@ document.querySelectorAll("nav button").forEach(b => {
 
 });
 
-/* ==============================
-   KNAPPER
-============================== */
+/* KALENDERKNAPPER */
+
+$("prevMonth").onclick = () => {
+
+  currentMonth.setMonth(currentMonth.getMonth()-1);
+
+  selectedDate = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  );
+
+  $("planDate").value = dateKey(selectedDate);
+
+  renderCalendar();
+  renderSelectedPlans();
+
+};
+
+$("nextMonth").onclick = () => {
+
+  currentMonth.setMonth(currentMonth.getMonth()+1);
+
+  selectedDate = new Date(
+    currentMonth.getFullYear(),
+    currentMonth.getMonth(),
+    1
+  );
+
+  $("planDate").value = dateKey(selectedDate);
+
+  renderCalendar();
+  renderSelectedPlans();
+
+};
+
+$("goToday").onclick = () => {
+
+  selectedDate = new Date();
+
+  currentMonth = new Date(
+    selectedDate.getFullYear(),
+    selectedDate.getMonth(),
+    1
+  );
+
+  $("planDate").value = dateKey(selectedDate);
+
+  renderCalendar();
+  renderSelectedPlans();
+
+};
+
+/* PLAN */
+
+$("planDate").value = dateKey(selectedDate);
+
+$("planDate").onchange = () => {
+
+  if(!$("planDate").value) return;
+
+  selectedDate = parseDate($("planDate").value);
+
+  currentMonth = new Date(
+    selectedDate.getFullYear(),
+    selectedDate.getMonth(),
+    1
+  );
+
+  renderCalendar();
+  renderSelectedPlans();
+
+};
+
+$("addPlan").onclick = async () => {
+
+  const title = $("plan").value.trim();
+  const dateValue = $("planDate").value;
+
+  if(!title){
+    alert("Skriv inn hva saken gjelder.");
+    return;
+  }
+
+  let dueAt = null;
+
+  if(dateValue){
+    dueAt = dateValue + "T12:00:00";
+  }
+
+  await add("plan",title,"",dueAt);
+
+  $("plan").value = "";
+
+};
+
+/* RESTEN AV KNAPPENE */
 
 $("saveStatus").onclick = () =>
   singleton("status","Dagens status",$("status").value);
-
-$("addPlan").onclick = () => {
-  add("plan",$("plan").value);
-  $("plan").value = "";
-};
 
 $("addWish").onclick = () => {
   add("wish",$("wish").value);
@@ -766,9 +1273,7 @@ $("addDate").onclick = () => {
   $("date").value = "";
 };
 
-/* ==============================
-   SJEKK EKSISTERENDE SESSION
-============================== */
+/* SESSION */
 
 async function checkSession(){
 
@@ -794,11 +1299,10 @@ async function checkSession(){
     say("Feil ved oppstart:\n" + error.message);
 
   }
+
 }
 
-/* ==============================
-   START
-============================== */
+/* START */
 
 startup();
 checkSession();
