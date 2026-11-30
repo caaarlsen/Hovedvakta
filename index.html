@@ -3,18 +3,807 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test Hovedvakta</title>
+<title>HOVEDVAKTA</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--bg:#eeece3;
+--sage:#dce4d6;
+--green:#71866f;
+--dark:#35443a;
+--card:#fffdf8;
+--muted:#7c8979;
+--line:#d8d9cf;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:var(--bg);
+color:var(--dark);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header{
+background:var(--sage);
+padding:26px 20px;
+}
+header h1{
+margin:0;
+font-size:28px;
+letter-spacing:3px;
+}
+header p{
+margin:8px 0 0;
+color:var(--muted);
+letter-spacing:1px;
+}
+main{
+max-width:850px;
+margin:auto;
+padding:14px;
+}
+nav{
+display:flex;
+gap:7px;
+position:sticky;
+top:0;
+background:var(--bg);
+padding:8px 0;
+z-index:2;
+}
+nav button{
+flex:1;
+border:0;
+border-radius:16px;
+padding:12px 3px;
+background:#cbd5c5;
+color:var(--dark);
+}
+nav button.active,.action{
+background:var(--green);
+color:white;
+}
+.card{
+background:var(--card);
+border-radius:23px;
+padding:20px;
+margin:15px 0;
+box-shadow:0 4px 16px #00000008;
+}
+h2{margin:0 0 10px}
+p.sub{color:var(--muted)}
+input,textarea{
+font:inherit;
+border:1.5px solid var(--line);
+border-radius:14px;
+padding:13px;
+background:white;
+color:var(--dark);
+width:100%;
+margin:5px 0;
+}
+textarea{min-height:100px}
+.action{
+border:0;
+border-radius:15px;
+padding:12px 17px;
+font:inherit;
+cursor:pointer;
+}
+.action:disabled{
+opacity:.6;
+}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.item{
+display:flex;
+align-items:center;
+gap:10px;
+border-top:1px solid #eee;
+padding:12px 0;
+}
+.item .txt{
+flex:1;
+overflow-wrap:anywhere;
+}
+.item.done .txt{
+text-decoration:line-through;
+opacity:.6;
+}
+.item input[type=checkbox]{
+width:24px;
+height:24px;
+margin:0;
+}
+.del{
+border:0;
+background:var(--green);
+color:white;
+border-radius:10px;
+padding:7px 12px;
+}
+.hidden{display:none!important}
+.notice{
+background:#f5f1e5;
+padding:10px;
+border-radius:12px;
+margin-top:10px;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
+.small{
+color:var(--muted);
+font-size:13px;
+}
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+}
+@media(max-width:500px){
+nav button{font-size:13px}
+.card{padding:17px}
+}
+</style>
 </head>
-<body style="font-family:Arial;padding:30px;background:#eeece3">
 
+<body>
+
+<header>
 <h1>🔐 HOVEDVAKTA</h1>
+<p>FELLES KONTROLLSENTRAL · AVDELING HJEM</p>
+</header>
 
-<button onclick="document.getElementById('resultat').innerText='KNAPPEN VIRKER! 🎉'"
-style="padding:20px;font-size:20px">
-TRYKK HER
+<main>
+
+<section id="auth" class="card">
+<h2>🔑 Logg inn</h2>
+<p class="sub">Logg inn for å åpne deres felles kontrollsentral.</p>
+
+<input id="email" type="email" placeholder="E-postadresse" autocomplete="email">
+<input id="password" type="password" placeholder="Passord" autocomplete="current-password">
+
+<button class="action" type="button" id="login">Logg inn</button>
+<button class="action" type="button" id="signup" style="background:#9aa996">
+Opprett konto
 </button>
 
-<p id="resultat">Venter på trykk...</p>
+<div id="msg" class="notice">Starter kontrollsentralen...</div>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="top">
+<span class="small" id="who"></span>
+<button class="action" type="button" id="logout">Logg ut</button>
+</div>
+
+<nav>
+<button class="active" type="button" data-tab="home">🏠 Hjem</button>
+<button type="button" data-tab="shopping">🛒 Handel</button>
+<button type="button" data-tab="tasks">🧹 Oppgaver</button>
+<button type="button" data-tab="us">❤️ Oss</button>
+</nav>
+
+<div id="home" class="tab">
+
+<div class="card">
+<h2>Velkommen til kontrollsentralen 🌿</h2>
+<p>Alt under kontroll. Nesten.</p>
+
+<h3>📣 Dagens status</h3>
+<textarea id="status" placeholder="Hvordan står det til i kontrollsentralen?"></textarea>
+<button class="action" type="button" id="saveStatus">Lagre status</button>
+</div>
+
+<div class="card">
+<h2>📁 Saksoversikt</h2>
+<p class="sub">Avtaler, planer og viktige saker.</p>
+<div class="row">
+<input id="plan" placeholder="Legg inn avtale eller plan">
+<button class="action" type="button" id="addPlan">Legg til</button>
+</div>
+<div id="plans"></div>
+</div>
+
+<div class="card">
+<h2>🔎 Etterlyst</h2>
+<p class="sub">Ønsker, drømmer og ting dere vil ha.</p>
+<div class="row">
+<input id="wish" placeholder="Hva er etterlyst?">
+<button class="action" type="button" id="addWish">Legg til</button>
+</div>
+<div id="wishes"></div>
+</div>
+
+<div class="card">
+<h2>🥚 Operasjon Mini</h2>
+<textarea id="mini" placeholder="Valgfritt felles rom for tanker og notater"></textarea>
+<button class="action" type="button" id="saveMini">Lagre</button>
+</div>
+
+<div class="card">
+<h2>🔒 Private notater</h2>
+<p class="sub">Lagres kun lokalt på denne telefonen/nettleseren.</p>
+<textarea id="private" placeholder="Bare for dine øyne…"></textarea>
+<button class="action" type="button" id="savePrivate">Lagre privat</button>
+</div>
+
+</div>
+
+<div id="shopping" class="tab hidden">
+<div class="card">
+<h2>🛒 Beslaglagt gods</h2>
+<p class="sub">Felles handleliste.</p>
+<div class="row">
+<input id="shop" placeholder="Hva må handles?">
+<button class="action" type="button" id="addShop">Legg til</button>
+</div>
+<div id="shops"></div>
+</div>
+</div>
+
+<div id="tasks" class="tab hidden">
+<div class="card">
+<h2>🧹 Samfunnstjeneste</h2>
+<p class="sub">Oppgaver i hjemmets tjeneste.</p>
+<div class="row">
+<input id="task" placeholder="Ny oppgave">
+<button class="action" type="button" id="addTask">Legg til</button>
+</div>
+<div id="tasksList"></div>
+</div>
+</div>
+
+<div id="us" class="tab hidden">
+<div class="card">
+<h2>❤️ Oss</h2>
+<p class="sub">Små ting som holder oss nær.</p>
+
+<h3>💌 Felles notat</h3>
+<textarea id="usnote" placeholder="Noe dere vil huske eller dele"></textarea>
+<button class="action" type="button" id="saveUs">Lagre</button>
+
+<h3>🎯 Hemmelig oppdrag</h3>
+<div class="row">
+<input id="date" placeholder="Dateidé eller hyggelig oppdrag">
+<button class="action" type="button" id="addDate">Legg til</button>
+</div>
+<div id="dates"></div>
+</div>
+</div>
+
+</section>
+</main>
+
+<script>
+"use strict";
+
+/* ==============================
+   SUPABASE KONFIGURASJON
+============================== */
+
+const SUPABASE_URL =
+"https://gdvlhvaqrmjjxehllloc.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-";
+
+const HOUSEHOLD_ID =
+"9db869ac-6af0-4583-b2b3-6e42c505f608";
+
+/* ==============================
+   OPPSTART
+============================== */
+
+const $ = id => document.getElementById(id);
+
+let db = null;
+let user = null;
+let items = [];
+
+function say(message){
+  const box = $("msg");
+  if(box) box.textContent = message;
+}
+
+function startup(){
+
+  try {
+
+    if(!window.supabase){
+      say("FEIL: Supabase-biblioteket kunne ikke lastes. Kontroller internett og oppdater siden.");
+      return;
+    }
+
+    if(!SUPABASE_URL.startsWith("https://") ||
+       !SUPABASE_URL.endsWith(".supabase.co")){
+      say("FEIL: Supabase-adressen er ugyldig.");
+      return;
+    }
+
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    say("Klar til innlogging.");
+
+  } catch(error) {
+
+    say("Oppstartsfeil: " + error.message);
+    console.error(error);
+
+  }
+}
+
+/* ==============================
+   PRIVATE NOTATER
+============================== */
+
+function privKey(){
+  return "hovedvakta-private-" + user.id;
+}
+
+/* ==============================
+   HENT FELLES DATA
+============================== */
+
+async function load(){
+
+  if(!db || !user){
+    return;
+  }
+
+  try {
+
+    const {data,error} = await db
+      .from("shared_items")
+      .select("*")
+      .eq("household_id",HOUSEHOLD_ID)
+      .order("created_at");
+
+    if(error){
+      alert("Feil ved henting av data:\n" + error.message);
+      return;
+    }
+
+    items = data || [];
+    render();
+
+  } catch(error) {
+
+    alert("Uventet feil ved henting:\n" + error.message);
+
+  }
+}
+
+/* ==============================
+   VIS LISTE
+============================== */
+
+function list(kind,target,checks=false){
+
+  const out = $(target);
+  out.innerHTML = "";
+
+  items.filter(x => x.kind === kind).forEach(x => {
+
+    const d = document.createElement("div");
+    d.className = "item" + (x.completed ? " done" : "");
+
+    if(checks){
+
+      const c = document.createElement("input");
+      c.type = "checkbox";
+      c.checked = !!x.completed;
+      c.onchange = () => toggle(x);
+
+      d.append(c);
+    }
+
+    const t = document.createElement("span");
+    t.className = "txt";
+    t.textContent = x.title + (x.details ? " — " + x.details : "");
+    d.append(t);
+
+    const b = document.createElement("button");
+    b.className = "del";
+    b.type = "button";
+    b.textContent = "×";
+    b.onclick = () => remove(x);
+
+    d.append(b);
+    out.append(d);
+
+  });
+}
+
+/* ==============================
+   RENDER
+============================== */
+
+function render(){
+
+  $("status").value =
+    items.find(x => x.kind === "status")?.details || "";
+
+  $("mini").value =
+    items.find(x => x.kind === "mini")?.details || "";
+
+  $("usnote").value =
+    items.find(x => x.kind === "us")?.details || "";
+
+  list("plan","plans");
+  list("wish","wishes");
+  list("shopping","shops",true);
+  list("task","tasksList",true);
+  list("date","dates");
+
+}
+
+/* ==============================
+   LEGG TIL
+============================== */
+
+async function add(kind,title,details=""){
+
+  title = title.trim();
+
+  if(!title) return;
+
+  if(!db || !user){
+    alert("Du må være innlogget først.");
+    return;
+  }
+
+  const {error} = await db
+    .from("shared_items")
+    .insert({
+      household_id: HOUSEHOLD_ID,
+      kind: kind,
+      title: title,
+      details: details,
+      completed: false,
+      created_by: user.id
+    });
+
+  if(error){
+    alert("Lagring feilet:\n" + error.message);
+    return;
+  }
+
+  await load();
+}
+
+/* ==============================
+   LAGRE ENKELT FELT
+============================== */
+
+async function singleton(kind,title,details){
+
+  const existing = items.filter(x => x.kind === kind);
+
+  for(const x of existing){
+
+    const {error} = await db
+      .from("shared_items")
+      .delete()
+      .eq("id",x.id);
+
+    if(error){
+      alert("Feil:\n" + error.message);
+      return;
+    }
+  }
+
+  const {error} = await db
+    .from("shared_items")
+    .insert({
+      household_id: HOUSEHOLD_ID,
+      kind: kind,
+      title: title,
+      details: details,
+      completed: false,
+      created_by: user.id
+    });
+
+  if(error){
+    alert("Lagring feilet:\n" + error.message);
+  } else {
+    await load();
+  }
+}
+
+/* ==============================
+   SLETT
+============================== */
+
+async function remove(x){
+
+  if(!confirm("Slette dette?")) return;
+
+  const {error} = await db
+    .from("shared_items")
+    .delete()
+    .eq("id",x.id);
+
+  if(error){
+    alert("Kunne ikke slette:\n" + error.message);
+  } else {
+    await load();
+  }
+}
+
+/* ==============================
+   CHECKLIST
+============================== */
+
+async function toggle(x){
+
+  const {error} = await db
+    .from("shared_items")
+    .update({completed: !x.completed})
+    .eq("id",x.id);
+
+  if(error){
+    alert("Kan ikke oppdatere:\n" + error.message);
+  }
+
+  await load();
+}
+
+/* ==============================
+   VIS APP
+============================== */
+
+function show(u){
+
+  user = u;
+
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("who").textContent = "Innlogget: " + u.email;
+
+  $("private").value =
+    localStorage.getItem(privKey()) || "";
+
+  load();
+}
+
+/* ==============================
+   LOGG INN
+============================== */
+
+$("login").addEventListener("click",async function(){
+
+  say("Forsøker å logge inn...");
+
+  if(!db){
+    say("Supabase er ikke startet. Oppstartsfeil: kontroller adressen.");
+    return;
+  }
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password){
+    say("Skriv inn både e-postadresse og passord.");
+    return;
+  }
+
+  $("login").disabled = true;
+
+  try {
+
+    const {data,error} = await db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if(error){
+      say("Innlogging feilet:\n" + error.message);
+      return;
+    }
+
+    if(data.user){
+      say("Innlogging vellykket!");
+      show(data.user);
+    }
+
+  } catch(error) {
+
+    say("Feil under innlogging:\n" + error.message);
+
+  } finally {
+
+    $("login").disabled = false;
+
+  }
+
+});
+
+/* ==============================
+   OPPRETT KONTO
+============================== */
+
+$("signup").addEventListener("click",async function(){
+
+  say("Forsøker å opprette konto...");
+
+  if(!db){
+    say("Supabase er ikke startet. Oppstartsfeil.");
+    return;
+  }
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password){
+    say("Skriv inn både e-postadresse og passord.");
+    return;
+  }
+
+  if(password.length < 6){
+    say("Passordet må være minst 6 tegn.");
+    return;
+  }
+
+  $("signup").disabled = true;
+
+  try {
+
+    const {data,error} = await db.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    if(error){
+      say("Opprettelse feilet:\n" + error.message);
+      return;
+    }
+
+    if(data.session && data.user){
+      say("Konto opprettet og innlogget!");
+      show(data.user);
+    } else {
+      say("Konto opprettet! Sjekk e-posten din dersom bekreftelse kreves. Deretter kan du logge inn.");
+    }
+
+  } catch(error) {
+
+    say("Feil ved opprettelse:\n" + error.message);
+
+  } finally {
+
+    $("signup").disabled = false;
+
+  }
+
+});
+
+/* ==============================
+   LOGG UT
+============================== */
+
+$("logout").addEventListener("click",async function(){
+
+  if(db){
+    await db.auth.signOut();
+  }
+
+  location.reload();
+
+});
+
+/* ==============================
+   NAVIGASJON
+============================== */
+
+document.querySelectorAll("nav button").forEach(b => {
+
+  b.addEventListener("click",function(){
+
+    document.querySelectorAll("nav button")
+      .forEach(x => x.classList.remove("active"));
+
+    b.classList.add("active");
+
+    document.querySelectorAll(".tab")
+      .forEach(x => x.classList.add("hidden"));
+
+    $(b.dataset.tab).classList.remove("hidden");
+
+  });
+
+});
+
+/* ==============================
+   KNAPPER
+============================== */
+
+$("saveStatus").onclick = () =>
+  singleton("status","Dagens status",$("status").value);
+
+$("addPlan").onclick = () => {
+  add("plan",$("plan").value);
+  $("plan").value = "";
+};
+
+$("addWish").onclick = () => {
+  add("wish",$("wish").value);
+  $("wish").value = "";
+};
+
+$("saveMini").onclick = () =>
+  singleton("mini","Operasjon Mini",$("mini").value);
+
+$("savePrivate").onclick = () => {
+
+  localStorage.setItem(privKey(),$("private").value);
+  alert("Lagret privat på denne enheten.");
+
+};
+
+$("addShop").onclick = () => {
+  add("shopping",$("shop").value);
+  $("shop").value = "";
+};
+
+$("addTask").onclick = () => {
+  add("task",$("task").value);
+  $("task").value = "";
+};
+
+$("saveUs").onclick = () =>
+  singleton("us","Oss",$("usnote").value);
+
+$("addDate").onclick = () => {
+  add("date",$("date").value);
+  $("date").value = "";
+};
+
+/* ==============================
+   SJEKK EKSISTERENDE SESSION
+============================== */
+
+async function checkSession(){
+
+  if(!db) return;
+
+  try {
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error){
+      say("Session-feil:\n" + error.message);
+      return;
+    }
+
+    if(data.session){
+      show(data.session.user);
+    } else {
+      say("Klar til innlogging.");
+    }
+
+  } catch(error) {
+
+    say("Feil ved oppstart:\n" + error.message);
+
+  }
+}
+
+/* ==============================
+   START
+============================== */
+
+startup();
+checkSession();
+
+</script>
 
 </body>
 </html>
