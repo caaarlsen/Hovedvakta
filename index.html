@@ -372,8 +372,11 @@ function startup(){
       return;
     }
 
-    db = window.supabase.createClient(URL, KEY);
-    say("Supabase startet OK! ✅");
+say("URL-test: [" + URL + "]");
+
+db = window.supabase.createClient(URL, KEY);
+say("Supabase startet OK! ✅");
+    
 
   } catch (e) {
     say("KONKRET FEIL: " + e.message);
