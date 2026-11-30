@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e6dc">
+<title>HOVEDVAKTA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efede5;color:#344238;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+header{padding:28px 22px 18px;background:#dfe5d8}
+h1{font-size:27px;letter-spacing:2px;margin:0}
+.subtitle{font-size:12px;letter-spacing:1px;margin-top:6px;color:#687568}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:#fffdf8;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #00000008}
+h2{font-size:18px;margin:0 0 12px}
+button{background:#7c9078;color:white;border:0;border-radius:12px;padding:12px 16px;font-size:15px}
+input,textarea{width:100%;padding:12px;border:1px solid #d8d9cf;border-radius:10px;margin:7px 0;font-size:16px;background:#fff}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+nav button{padding:10px 4px;font-size:12px;background:#cbd4c5;color:#354538}
+nav button.active{background:#70866c;color:white}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.item:last-child{border:0}
+.item input[type=checkbox]{width:20px;margin:0}
+.small{font-size:13px;color:#778174}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🔐 HOVEDVAKTA</h1>
+<div class="subtitle">FELLES KONTROLLSENTRAL · AVDELING HJEM</div>
+</header>
+<main>
+<nav>
+<button class="active" onclick="show('home',this)">🏠 Hjem</button>
+<button onclick="show('shopping',this)">🛒 Handel</button>
+<button onclick="show('tasks',this)">🧹 Oppgaver</button>
+<button onclick="show('love',this)">❤️ Oss</button>
+</nav>
+
+<section id="home">
+<div class="card">
+<h2>Velkommen til kontrollsentralen 🌿</h2>
+<p>Alt under kontroll. Nesten.</p>
+<p class="small">Dagens status: Ingen alvorlige hendelser meldt.</p>
+</div>
+<div class="card">
+<h2>📁 Saksoversikt</h2>
+<p>Kalender og avtaler kommer her.</p>
+</div>
+<div class="card">
+<h2>🔎 Etterlyst</h2>
+<p>Ønskeliste og ting dere drømmer om.</p>
+</div>
+<div class="card">
+<h2>🐣 Operasjon Mini</h2>
+<p>Et valgfritt rom for reisen mot familieforøkelse.</p>
+</div>
+<div class="card">
+<h2>🔒 Lukket avdeling</h2>
+<textarea id="notes" placeholder="Private notater (kun lagret på denne telefonen i denne prototypen)"></textarea>
+<button onclick="saveNotes()">Lagre notat</button>
+</div>
+</section>
+
+<section id="shopping" class="hidden">
+<div class="card">
+<h2>🛒 Beslaglagt gods</h2>
+<input id="itemInput" placeholder="Hva må kjøpes?">
+<button onclick="addItem()">Legg til</button>
+<div id="items"></div>
+</div>
+</section>
+
+<section id="tasks" class="hidden">
+<div class="card">
+<h2>🧹 Samfunnstjeneste</h2>
+<input id="taskInput" placeholder="Legg til en oppgave">
+<button onclick="addTask()">Legg til oppgave</button>
+<div id="tasksList"></div>
+</div>
+</section>
+
+<section id="love" class="hidden">
+<div class="card">
+<h2>❤️ Hemmelig oppdrag</h2>
+<input id="dateInput" placeholder="Date-idé">
+<button onclick="addDate()">Lagre idé</button>
+<div id="dates"></div>
+</div>
+<div class="card">
+<h2>💕 Påminnelse</h2>
+<p>Husk at dere er på samme lag, også når oppvasken står som en åstedssikring.</p>
+</div>
+</section>
+</main>
+<script>
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function get(key){return JSON.parse(localStorage.getItem(key)||'[]')}
+function put(key,val){localStorage.setItem(key,JSON.stringify(val))}
+function render(key,el,remove){
+el.innerHTML='';
+get(key).forEach((v,i)=>{
+let d=document.createElement('div');d.className='item';
+d.innerHTML='<input type="checkbox"><span></span><button style="margin-left:auto;padding:6px 10px">×</button>';
+d.querySelector('span').textContent=v;
+d.querySelector('button').onclick=()=>{let a=get(key);a.splice(i,1);put(key,a);render(key,el)};
+el.appendChild(d);
+});
+}
+function addItem(){let i=document.getElementById('itemInput');if(!i.value.trim())return;let a=get('items');a.push(i.value.trim());put('items',a);i.value='';render('items',document.getElementById('items'))}
+function addTask(){let i=document.getElementById('taskInput');if(!i.value.trim())return;let a=get('tasks');a.push(i.value.trim());put('tasks',a);i.value='';render('tasks',document.getElementById('tasksList'))}
+function addDate(){let i=document.getElementById('dateInput');if(!i.value.trim())return;let a=get('dates');a.push(i.value.trim());put('dates',a);i.value='';render('dates',document.getElementById('dates'))}
+function saveNotes(){localStorage.setItem('notes',document.getElementById('notes').value);alert('Notatet er lagret på denne telefonen.')}
+document.getElementById('notes').value=localStorage.getItem('notes')||'';
+render('items',document.getElementById('items'));
+render('tasks',document.getElementById('tasksList'));
+render('dates',document.getElementById('dates'));
+</script>
+</body>
+</html>
