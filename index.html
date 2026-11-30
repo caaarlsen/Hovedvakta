@@ -40,7 +40,7 @@ box-shadow:0 4px 16px #00000008
 h2{margin:0 0 10px}
 h3{margin:18px 0 10px}
 p.sub{color:var(--muted)}
-input,textarea{
+input,textarea,select{
 font:inherit;border:1.5px solid var(--line);border-radius:14px;
 padding:13px;background:white;color:var(--dark);width:100%;margin:5px 0
 }
@@ -64,6 +64,7 @@ textarea{min-height:100px}
 .tile p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .tile .big{font-size:21px;font-weight:700;color:var(--dark)}
 .little p{margin:7px 0 0;font-size:16px;line-height:1.45}
+
 .calendar{margin-top:15px;background:#f8f7f1;border-radius:20px;padding:12px}
 .calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
 .calendar-header h3{margin:0;text-align:center;font-size:18px;flex:1}
@@ -83,12 +84,18 @@ background:var(--green);color:white;border-radius:50%;width:26px;height:26px;
 display:flex;align-items:center;justify-content:center
 }
 .number{font-size:14px}
-.dots{display:flex;gap:3px;min-height:6px}
+.dots{display:flex;gap:3px;min-height:6px;flex-wrap:wrap;justify-content:center}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
 .selected-date-title{margin:20px 0 8px;font-size:17px}
 .calendar-empty{text-align:center;padding:18px;color:var(--muted);background:#f8f7f1;border-radius:15px}
 .plan-form{margin-top:15px;padding:14px;background:#f5f4ee;border-radius:16px}
 .undated{margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
+.plan-item{border-left:5px solid var(--green);padding-left:10px}
+.plan-time{font-size:13px;color:var(--muted);margin-top:4px}
+.color-label{display:flex;align-items:center;gap:8px}
+.completed-section{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.completed-section summary{cursor:pointer;font-weight:600;padding:8px}
+.completed-item{opacity:.7}
 @media(max-width:500px){
 nav button{font-size:12px;padding:11px 2px}
 .card{padding:17px}
@@ -216,8 +223,22 @@ nav button{font-size:12px;padding:11px 2px}
 <label class="small">Dato</label>
 <input id="planDate" type="date">
 
-<label class="small">Klokkeslett (valgfritt)</label>
+<label class="small">Fra klokkeslett (valgfritt)</label>
 <input id="planTime" type="time">
+
+<label class="small">Til klokkeslett (valgfritt)</label>
+<input id="planEndTime" type="time">
+
+<label class="small color-label">🎨 Farge på avtalen</label>
+<select id="planColor">
+<option value="#71866f">🌿 Grønn – Standard</option>
+<option value="#e57373">❤️ Rød – Viktig</option>
+<option value="#7895b7">💙 Blå – Jobb</option>
+<option value="#81c784">💚 Lys grønn – Fritid</option>
+<option value="#f6c453">💛 Gul – Familie</option>
+<option value="#ba8bd9">💜 Lilla – Oss</option>
+<option value="#f39a62">🧡 Oransje – Annet</option>
+</select>
 
 <button class="action" id="addPlan">Legg til i kalender</button>
 </div>
@@ -227,12 +248,13 @@ nav button{font-size:12px;padding:11px 2px}
 <div id="undatedPlans"></div>
 </div>
 
+<div class="completed-section">
+<details>
+<summary>✅ Fullførte avtaler</summary>
+<div id="completedPlans"></div>
+</details>
 </div>
 
-<div class="card">
-<h2>🥚 Operasjon Mini</h2>
-<textarea id="mini" placeholder="Felles tanker og notater"></textarea>
-<button class="action" id="saveMini">Lagre</button>
 </div>
 
 <div class="card">
@@ -310,9 +332,6 @@ nav button{font-size:12px;padding:11px 2px}
 
 /* SUPABASE */
 
-/* Viktig: Vi bruker ikke variabelnavnet URL,
-   fordi URL er en innebygd funksjon i nettleseren. */
-
 const SUPABASE_URL = "https://gdvlhvaqrmjjxehllloc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4";
 const HOUSE = "9db869ac-6af0-4583-b2b3-6e42c505f608";
@@ -356,10 +375,38 @@ function dateOf(x){
 return x.due_at ? key(new Date(x.due_at)) : null;
 }
 
-function timeOf(x){
-return x.due_at
-? new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"})
-: "";
+function planInfo(x){
+const prefix="__HVPLAN__";
+
+if(x.details && x.details.startsWith(prefix)){
+try{
+return JSON.parse(x.details.slice(prefix.length));
+}catch(e){}
+}
+
+return {
+start:x.due_at?new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):"",
+end:"",
+color:"#71866f"
+};
+}
+
+function planDetails(info){
+return "__HVPLAN__"+JSON.stringify(info);
+}
+
+function planTimeText(x){
+const info=planInfo(x);
+
+if(!info.start)return "Heldag";
+
+if(info.end)return info.start+"–"+info.end;
+
+return info.start;
+}
+
+function planColor(x){
+return planInfo(x).color||"#71866f";
 }
 
 function privKey(){
@@ -478,7 +525,12 @@ let d=new Date(start);
 d.setDate(start.getDate()+i);
 
 let k=key(d);
-let has=items.filter(x=>x.kind==="plan"&&dateOf(x)===k);
+
+let has=items.filter(x=>
+x.kind==="plan"&&
+!x.completed&&
+dateOf(x)===k
+);
 
 let b=document.createElement("button");
 b.type="button";
@@ -496,9 +548,10 @@ b.append(n);
 let dots=document.createElement("div");
 dots.className="dots";
 
-has.slice(0,4).forEach(()=>{
+has.slice(0,5).forEach(x=>{
 let dot=document.createElement("span");
 dot.className="dot";
+dot.style.background=planColor(x);
 dots.append(dot);
 });
 
@@ -518,6 +571,43 @@ g.append(b);
 
 }
 
+/* KALENDERHENDELSER */
+
+function createPlanRow(x,completed=false){
+
+let d=document.createElement("div");
+d.className="item plan-item"+(completed?" completed-item":"");
+d.style.borderLeftColor=planColor(x);
+
+let c=document.createElement("input");
+c.type="checkbox";
+c.checked=!!x.completed;
+c.onchange=()=>toggle(x);
+d.append(c);
+
+let content=document.createElement("span");
+content.className="txt";
+
+let title=document.createElement("strong");
+title.textContent=x.title;
+content.append(title);
+
+let time=document.createElement("div");
+time.className="plan-time";
+time.textContent=(x.due_at?planTimeText(x):"Udatert")+" ";
+content.append(time);
+
+d.append(content);
+
+let b=document.createElement("button");
+b.className="del";
+b.textContent="×";
+b.onclick=()=>remove(x);
+d.append(b);
+
+return d;
+}
+
 function selectedPlans(){
 
 let k=key(selected);
@@ -530,38 +620,29 @@ weekday:"long",day:"numeric",month:"long"
 
 out.innerHTML="";
 
-let found=items.filter(x=>x.kind==="plan"&&dateOf(x)===k);
+let found=items.filter(x=>
+x.kind==="plan"&&
+!x.completed&&
+dateOf(x)===k
+);
 
 if(!found.length){
 
 let e=document.createElement("div");
 e.className="calendar-empty";
-e.textContent="Ingen saker på denne datoen 🌿";
+e.textContent="Ingen aktive saker på denne datoen 🌿";
 out.append(e);
 
 }
 
+found.sort((a,b)=>{
+let aa=planInfo(a).start||"";
+let bb=planInfo(b).start||"";
+return aa.localeCompare(bb);
+});
+
 found.forEach(x=>{
-
-let d=document.createElement("div");
-d.className="item";
-
-let t=document.createElement("span");
-t.className="txt";
-
-t.textContent=
-(timeOf(x)?"🕒 "+timeOf(x)+" · ":"📌 ")+x.title;
-
-d.append(t);
-
-let b=document.createElement("button");
-b.className="del";
-b.textContent="×";
-b.onclick=()=>remove(x);
-d.append(b);
-
-out.append(d);
-
+out.append(createPlanRow(x));
 });
 
 }
@@ -571,7 +652,7 @@ function undated(){
 let o=$("undatedPlans");
 o.innerHTML="";
 
-let a=items.filter(x=>x.kind==="plan"&&!x.due_at);
+let a=items.filter(x=>x.kind==="plan"&&!x.due_at&&!x.completed);
 
 if(!a.length){
 o.innerHTML='<p class="small">Ingen udatert saker.</p>';
@@ -579,23 +660,27 @@ return;
 }
 
 a.forEach(x=>{
+o.append(createPlanRow(x));
+});
 
-let d=document.createElement("div");
-d.className="item";
+}
 
-let t=document.createElement("span");
-t.className="txt";
-t.textContent="📌 "+x.title;
-d.append(t);
+function completedPlans(){
 
-let b=document.createElement("button");
-b.className="del";
-b.textContent="×";
-b.onclick=()=>remove(x);
-d.append(b);
+let o=$("completedPlans");
+o.innerHTML="";
 
-o.append(d);
+let a=items.filter(x=>x.kind==="plan"&&x.completed);
 
+if(!a.length){
+o.innerHTML='<p class="small">Ingen fullførte avtaler ennå.</p>';
+return;
+}
+
+a.sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""));
+
+a.forEach(x=>{
+o.append(createPlanRow(x,true));
 });
 
 }
@@ -605,14 +690,19 @@ o.append(d);
 function home(){
 
 let future=items
-.filter(x=>x.kind==="plan"&&x.due_at&&new Date(x.due_at)>=new Date(new Date().setHours(0,0,0,0)))
+.filter(x=>
+x.kind==="plan"&&
+!x.completed&&
+x.due_at&&
+new Date(x.due_at)>=new Date(new Date().setHours(0,0,0,0))
+)
 .sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
 
 $("nextEvent").textContent=future.length
 ?future[0].title+" · "+
 new Date(future[0].due_at).toLocaleDateString("no-NO",{
 weekday:"short",day:"numeric",month:"short"
-})+" · "+timeOf(future[0])
+})+" · "+planTimeText(future[0])
 :"Ingen planlagte hendelser ennå.";
 
 let s=items.filter(x=>x.kind==="shopping"&&!x.completed).length;
@@ -643,7 +733,6 @@ function render(){
 try{
 
 $("status").value=items.find(x=>x.kind==="status")?.details||"";
-$("mini").value=items.find(x=>x.kind==="mini")?.details||"";
 $("usnote").value=items.find(x=>x.kind==="us")?.details||"";
 
 list("wish","wishes");
@@ -654,6 +743,7 @@ list("date","dates");
 calendar();
 selectedPlans();
 undated();
+completedPlans();
 home();
 
 }catch(e){
@@ -743,7 +833,10 @@ let {error}=await db.from("shared_items")
 .update({completed:!x.completed})
 .eq("id",x.id);
 
-if(error)alert(error.message);
+if(error){
+alert(error.message);
+console.error(error);
+}
 
 await load();
 
@@ -930,9 +1023,16 @@ $("addPlan").onclick=async()=>{
 let title=$("plan").value.trim();
 let dv=$("planDate").value;
 let tv=$("planTime").value;
+let end=$("planEndTime").value;
+let color=$("planColor").value;
 
 if(!title){
 alert("Skriv hva saken gjelder.");
+return;
+}
+
+if(tv&&end&&end<=tv){
+alert("Sluttiden må være etter starttiden.");
 return;
 }
 
@@ -942,10 +1042,18 @@ if(dv){
 due=new Date(dv+"T"+(tv||"12:00")).toISOString();
 }
 
-await add("plan",title,"",due);
+let info={
+start:tv||"",
+end:end||"",
+color:color||"#71866f"
+};
+
+await add("plan",title,planDetails(info),due);
 
 $("plan").value="";
 $("planTime").value="";
+$("planEndTime").value="";
+$("planColor").value="#71866f";
 
 };
 
@@ -953,10 +1061,6 @@ $("planTime").value="";
 
 $("saveStatus").onclick=()=>{
 singleton("status","Dagens status",$("status").value);
-};
-
-$("saveMini").onclick=()=>{
-singleton("mini","Operasjon Mini",$("mini").value);
 };
 
 $("savePrivate").onclick=()=>{
