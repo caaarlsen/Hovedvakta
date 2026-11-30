@@ -1,111 +1,808 @@
 <!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOVEDVAKTA</title>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
-<html lang="no"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOVEDVAKTA</title><script src="https://unpkg.com/@supabase/supabase-js@2"></script><style>
-
-:root{--bg:#eeece3;--sage:#dce4d6;--green:#71866f;--dark:#35443a;--card:#fffdf8;--muted:#7c8979;--line:#d8d9cf;--blue:#7895b7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:var(--sage);padding:26px 20px}header h1{margin:0;font-size:28px;letter-spacing:3px}header p{margin:8px 0 0;color:var(--muted);letter-spacing:1px}main{max-width:850px;margin:auto;padding:14px}nav{display:flex;gap:7px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}nav button{flex:1;border:0;border-radius:16px;padding:12px 3px;background:#cbd5c5;color:var(--dark);font-size:13px;cursor:pointer}nav button.active,.action{background:var(--green);color:white}.card{background:var(--card);border-radius:23px;padding:20px;margin:15px 0;box-shadow:0 4px 16px #00000008}h2{margin:0 0 10px}h3{margin:18px 0 10px}p.sub{color:var(--muted)}input,textarea,select{font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:13px;background:white;color:var(--dark);width:100%;margin:5px 0}textarea{min-height:100px}.action{border:0;border-radius:15px;padding:12px 17px;font:inherit;cursor:pointer}.action:disabled{opacity:.5}.row{display:flex;gap:8px}.row input{flex:1}.item{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:12px 0}.item .txt{flex:1;overflow-wrap:anywhere}.item.done .txt{text-decoration:line-through;opacity:.6}.item input[type=checkbox]{width:24px;height:24px;margin:0}.del,.edit{border:0;color:white;border-radius:10px;padding:7px 12px;cursor:pointer}.del{background:var(--green)}.edit{background:#d9e2d4;color:var(--dark)}.hidden{display:none!important}.notice{background:#f5f1e5;padding:10px;border-radius:12px;margin-top:10px;white-space:pre-wrap}.small{color:var(--muted);font-size:13px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile,.little{background:#f5f3ea;border-radius:17px;padding:15px}.tile h3{margin:0 0 7px;font-size:16px}.tile p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.tile .big{font-size:21px;font-weight:700;color:var(--dark)}.little p{margin:7px 0 0;font-size:16px;line-height:1.45}.calendar{margin-top:15px;background:#f8f7f1;border-radius:20px;padding:12px}.calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}.calendar-header h3{margin:0;text-align:center;font-size:18px;flex:1}.cal-nav{border:0;background:var(--sage);color:var(--dark);width:40px;height:40px;border-radius:13px;font-size:22px}.today-btn{border:0;background:var(--green);color:white;border-radius:12px;padding:9px 12px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.weekday{text-align:center;font-size:12px;color:var(--muted);padding:6px 0;font-weight:600}.day{min-height:48px;border:0;background:white;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--dark);padding:5px 2px}.day.other{opacity:.35}.day.selected{background:#dce4d6;outline:2px solid var(--green)}.day.today .number{background:var(--green);color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.number{font-size:14px}.dots{display:flex;gap:3px;min-height:6px;flex-wrap:wrap;justify-content:center}.dot{width:6px;height:6px;border-radius:50%}.selected-date-title{margin:20px 0 8px;font-size:17px}.calendar-empty{text-align:center;padding:18px;color:var(--muted);background:#f8f7f1;border-radius:15px}.plan-form{margin-top:15px;padding:14px;background:#f5f4ee;border-radius:16px}.undated{margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}.plan-item{border-left:5px solid var(--green);padding-left:10px}.plan-time{font-size:13px;color:var(--muted);margin-top:4px}.color-label{display:flex;align-items:center;gap:8px}.completed-section{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}.completed-section summary{cursor:pointer;font-weight:600;padding:8px}.completed-item{opacity:.7}.form-buttons{display:flex;gap:8px;flex-wrap:wrap}.form-buttons button{flex:1}@media(max-width:500px){nav button{font-size:12px;padding:11px 2px}.card{padding:17px}.calendar{padding:8px}.calendar-grid{gap:3px}.day{min-height:43px}.row{gap:5px}.row .action{padding:10px}.home-grid{grid-template-columns:1fr}}
-
-/* HOVEDVAKTA – lekent design */
-
-:root{--bg:#f7f1e8;--sage:#dce9d6;--green:#71896b;--dark:#38483b;--card:#fffdf9;--muted:#849080;--line:#e6dfd4;--peach:#f7dfd3;--lav:#e8def1;--yellow:#f5e8b9;--pink:#f4dce5}
-
-body{background:radial-gradient(circle at 8% 4%,#f7dfd3 0,transparent 24%),radial-gradient(circle at 95% 18%,#e8def1 0,transparent 23%),var(--bg);background-attachment:fixed}
-
-header{background:linear-gradient(135deg,#dce9d6,#f4dfd4 70%,#eee2f4);padding:25px 20px 28px;border-bottom:3px solid #fff9}
-
-header h1{letter-spacing:2px;font-size:clamp(24px,6vw,32px)}header p{letter-spacing:.7px;font-size:12px}
-
-main{max-width:900px;padding:12px 14px 35px}
-
-nav{background:#f7f1e8dd;backdrop-filter:blur(12px);border-radius:20px;padding:8px;box-shadow:0 8px 25px #5a665012}
-
-nav button{background:#fff9;border-radius:15px;font-weight:700;transition:transform .15s,box-shadow .15s}nav button:active{transform:scale(.96)}nav button.active{background:linear-gradient(135deg,#71896b,#91a68a);box-shadow:0 4px 12px #71896b40}
-
-.card{border:1px solid #fff;box-shadow:0 8px 25px #5a665010;border-radius:25px;background:#fffdf9ed}
-
-.action{background:linear-gradient(135deg,#71896b,#91a68a);box-shadow:0 3px 10px #71896b25;font-weight:700}
-
-input,textarea,select{border-color:#e8dfd4;background:#fffefa}input:focus,textarea:focus,select:focus{outline:3px solid #dce9d680;border-color:#91a68a}
-
-.tile{border:1px solid #fff;transition:transform .15s}.tile:nth-child(1){background:var(--sage)}.tile:nth-child(2){background:var(--peach)}.tile:nth-child(3){background:var(--lav)}.tile:nth-child(4){background:var(--pink)}
-
+<style>
+:root{
+  --bg:#f7f1e8;
+  --sage:#dce9d6;
+  --green:#71896b;
+  --dark:#38483b;
+  --card:#fffdf9;
+  --muted:#849080;
+  --line:#e6dfd4;
+  --peach:#f7dfd3;
+  --lav:#e8def1;
+  --yellow:#f5e8b9;
+  --pink:#f4dce5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 8% 4%,#f7dfd3 0,transparent 24%),
+    radial-gradient(circle at 95% 18%,#e8def1 0,transparent 23%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--dark);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header{
+  background:linear-gradient(135deg,#dce9d6,#f4dfd4 70%,#eee2f4);
+  padding:20px;
+  border-bottom:3px solid #fff9;
+}
+header h1{margin:0;font-size:27px;letter-spacing:2px}
+header p{margin:6px 0 0;color:var(--muted);font-size:12px;letter-spacing:.7px}
+main{max-width:900px;margin:auto;padding:12px 14px 40px}
+nav{
+  display:flex;gap:6px;position:sticky;top:0;z-index:5;
+  background:#f7f1e8dd;backdrop-filter:blur(12px);
+  border-radius:20px;padding:8px;
+  box-shadow:0 8px 25px #5a665012;
+}
+nav button{
+  flex:1;border:0;border-radius:15px;padding:11px 3px;
+  background:#fff9;color:var(--dark);font-size:13px;font-weight:700;
+  cursor:pointer;
+}
+nav button.active{
+  background:linear-gradient(135deg,#71896b,#91a68a);
+  color:white;box-shadow:0 4px 12px #71896b40;
+}
+.card{
+  background:#fffdf9ed;border:1px solid #fff;
+  box-shadow:0 8px 25px #5a665010;
+  border-radius:25px;padding:18px;margin:14px 0;
+}
+h2{margin:0 0 10px}
+h3{margin:18px 0 10px}
+p.sub{color:var(--muted)}
+input,textarea,select{
+  font:inherit;border:1.5px solid var(--line);border-radius:14px;
+  padding:13px;background:#fffefa;color:var(--dark);
+  width:100%;margin:5px 0;
+}
+input:focus,textarea:focus,select:focus{
+  outline:3px solid #dce9d680;border-color:#91a68a;
+}
+textarea{min-height:100px}
+.action{
+  border:0;border-radius:15px;padding:12px 17px;
+  background:linear-gradient(135deg,#71896b,#91a68a);
+  color:white;font:inherit;font-weight:700;cursor:pointer;
+}
+.action:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.item{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:12px 0}
+.item .txt{flex:1;overflow-wrap:anywhere}
+.item.done .txt{text-decoration:line-through;opacity:.6}
+.item input[type=checkbox]{width:24px;height:24px;margin:0}
+.del,.edit{
+  border:0;border-radius:10px;padding:7px 12px;cursor:pointer
+}
+.del{background:var(--green);color:white}
+.edit{background:#d9e2d4;color:var(--dark)}
+.hidden{display:none!important}
+.notice{background:#f5f1e5;padding:10px;border-radius:12px;margin-top:10px;white-space:pre-wrap}
+.small{color:var(--muted);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile,.little{background:#f5f3ea;border-radius:17px;padding:15px}
+.tile h3{margin:0 0 7px;font-size:16px}
+.tile p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.tile .big{font-size:21px;font-weight:700;color:var(--dark)}
 .little{background:linear-gradient(135deg,#f5e8b9,#f7dfd3);border:1px solid #fff;padding:18px;border-radius:22px}
+.calendar{margin-top:15px;background:#f4eee5;border:1px solid #fff;border-radius:20px;padding:12px}
+.calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.calendar-header h3{margin:0;text-align:center;font-size:18px;flex:1}
+.cal-nav{border:0;background:var(--sage);color:var(--dark);width:40px;height:40px;border-radius:13px;font-size:22px}
+.today-btn{border:0;background:var(--green);color:white;border-radius:14px;padding:9px 12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.weekday{text-align:center;font-size:12px;color:var(--muted);padding:6px 0;font-weight:600}
+.day{
+  min-height:48px;border:1px solid #f0e9df;background:#fffdf9;
+  border-radius:12px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  color:var(--dark);padding:5px 2px;
+}
+.day.other{opacity:.35}
+.day.selected{background:#dce9d6;outline:2px solid var(--green)}
+.day.today .number{background:var(--green);color:white;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.number{font-size:14px}
+.dots{display:flex;gap:3px;min-height:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:6px;height:6px;border-radius:50%}
+.selected-date-title{margin:20px 0 8px;font-size:17px}
+.calendar-empty{text-align:center;padding:18px;color:var(--muted);background:#f8f7f1;border-radius:15px}
+.plan-form{margin-top:15px;padding:14px;background:#f5f4ee;border-radius:16px}
+.undated{margin-top:22px;padding-top:15px;border-top:1px solid var(--line)}
+.plan-item{border-left:5px solid var(--green);padding-left:10px}
+.plan-time{font-size:13px;color:var(--muted);margin-top:4px}
+.color-label{display:flex;align-items:center;gap:8px}
+.completed-section{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.completed-section summary{cursor:pointer;font-weight:600;padding:8px}
+.completed-item{opacity:.7}
+.form-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.form-buttons button{flex:1}
 
-.calendar{background:#f4eee5;border:1px solid #fff}.day{background:#fffdf9;border:1px solid #f0e9df}.day.selected{background:#dce9d6;outline:2px solid #71896b}.today-btn{background:#71896b;border-radius:14px}
+/* Forsiden */
+.dashboard-title{padding:8px 5px 5px;margin:8px 0 12px}
+.dashboard-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--green);margin-bottom:6px}
+.dashboard-title h2{font-size:clamp(21px,5vw,27px);line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
+.dashboard-title p{margin:0;font-size:13px;color:var(--muted)}
+.dash-panel{
+  background:#fffdf9;border:1px solid #fff;border-radius:22px;
+  padding:16px;margin:12px 0;box-shadow:0 5px 16px #5a66500a;
+}
+.dash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.dash-head h3{margin:0;font-size:17px}
+.dash-chip{border-radius:99px;background:#f4eee5;padding:6px 10px;font-size:12px;font-weight:700}
+.dash-empty{color:var(--muted);font-size:14px;padding:9px 3px}
+.dash-row{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid #f0e9df}
+.dash-row:first-child{border-top:0}
+.dash-row .dash-content{flex:1;min-width:0}
+.dash-row strong{display:block;overflow-wrap:anywhere}
+.dash-row small{display:block;color:var(--muted);margin-top:3px}
+.plans-panel{background:linear-gradient(135deg,#fffdf9,#f1f5ec);border:1px solid #dce9d6}
+.plans-panel .dash-head h3{font-size:19px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-card{border-radius:19px;padding:14px;border:1px solid #fff;min-height:90px}
+.quick-card:nth-child(1){background:#dce9d6}
+.quick-card:nth-child(2){background:#f7dfd3}
+.quick-card:nth-child(3){background:#e8def1}
+.quick-card:nth-child(4){background:#f5e8b9}
+.quick-card .quick-num{font-size:24px;font-weight:800;margin:5px 0}
+.quick-card small{opacity:.75}
+.status-card{background:#f5e8b9}
+@media(max-width:500px){
+  nav button{font-size:12px;padding:11px 2px}
+  .card{padding:16px}
+  .calendar{padding:8px}
+  .calendar-grid{gap:3px}
+  .day{min-height:43px}
+  .row{gap:5px}
+  .row .action{padding:10px}
+  .home-grid{grid-template-columns:1fr}
+  .quick-grid{gap:8px}
+  .quick-card{padding:12px}
+  .dashboard-title{padding:5px 3px}
+  .dashboard-title h2{font-size:22px}
+  .plans-panel{padding:16px}
+}
+</style>
+</head>
 
-.dashboard-hero{background:linear-gradient(135deg,#dce9d6,#f6dfd3 65%,#e8def1);border-radius:26px;padding:21px 20px;margin:15px 0;position:relative;overflow:hidden;border:1px solid #fff;box-shadow:0 8px 25px #5a665010}
+<body>
+<header>
+  <h1>🔐 HOVEDVAKTA</h1>
+  <p>FELLES KONTROLLSENTRAL · AVDELING HJEM</p>
+</header>
 
-.dashboard-hero:after{content:'✨';position:absolute;right:16px;top:15px;font-size:27px;transform:rotate(12deg)}
+<main>
+<section id="auth" class="card">
+  <h2>🔑 Logg inn</h2>
+  <p class="sub">Logg inn for å åpne deres felles kontrollsentral.</p>
+  <input id="email" type="email" placeholder="E-postadresse" autocomplete="email">
+  <input id="password" type="password" placeholder="Passord" autocomplete="current-password">
+  <button class="action" id="login">Logg inn</button>
+  <button class="action" id="signup" style="background:#9aa996">Opprett konto</button>
+  <div id="msg" class="notice">Starter kontrollsentralen...</div>
+</section>
 
-.dashboard-hero h2{font-size:23px;margin:0 0 6px}.dashboard-hero p{margin:0;color:#617060}.dashboard-kicker{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+<section id="app" class="hidden">
+<div class="top">
+  <span class="small" id="who"></span>
+  <button class="action" id="logout">Logg ut</button>
+</div>
 
-.dash-panel{background:#fffdf9;border:1px solid #fff;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 5px 16px #5a66500a}.dash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.dash-head h3{margin:0;font-size:17px}.dash-chip{border-radius:99px;background:#f4eee5;padding:6px 10px;font-size:12px;font-weight:700}.dash-empty{color:var(--muted);font-size:14px;padding:9px 3px}.dash-row{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid #f0e9df}.dash-row:first-child{border-top:0}.dash-row .dash-content{flex:1;min-width:0}.dash-row strong{display:block;overflow-wrap:anywhere}.dash-row small{display:block;color:var(--muted);margin-top:3px}.dash-check{width:22px;height:22px;accent-color:#71896b}.progress-track{height:11px;border-radius:99px;background:#eee7de;overflow:hidden;margin:10px 0 6px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#71896b,#9bb48d);border-radius:99px;transition:width .35s}.progress-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick-card{border-radius:19px;padding:14px;border:1px solid #fff;min-height:90px}.quick-card:nth-child(1){background:#dce9d6}.quick-card:nth-child(2){background:#f7dfd3}.quick-card:nth-child(3){background:#e8def1}.quick-card:nth-child(4){background:#f5e8b9}.quick-card .quick-num{font-size:24px;font-weight:800;margin:5px 0}.quick-card small{opacity:.75}.status-card{background:#f5e8b9}.celebrate{display:none;text-align:center;padding:10px;background:#e4eedc;border-radius:14px;font-weight:700;margin-top:8px}.celebrate.show{display:block;animation:pop .35s ease}@keyframes pop{0%{transform:scale(.92)}100%{transform:scale(1)}}
+<nav>
+  <button class="active" data-tab="home">🏠 Hjem</button>
+  <button data-tab="shopping">🛒 Handel</button>
+  <button data-tab="tasks">🧹 Oppgaver</button>
+  <button data-tab="us">❤️ Oss</button>
+</nav>
 
-@media(max-width:500px){.quick-grid{gap:8px}.quick-card{padding:12px}.dashboard-hero{padding:19px}.dash-panel{padding:14px}}
+<!-- HJEM -->
+<div id="home" class="tab">
 
-</style></head><body>
+  <div class="dashboard-title">
+    <div class="dashboard-kicker">🔐 HOVEDVAKTA</div>
+    <h2>Kontrollsentralen for kontrollert kaos</h2>
+    <p>To personer. Ett hjem. En viss mengde kaos. 💚</p>
+  </div>
 
-<header><h1>🔐 HOVEDVAKTA</h1><p>FELLES KONTROLLSENTRAL · AVDELING HJEM</p></header><main>
+  <!-- Dagens plan -->
+  <div class="dash-panel plans-panel">
+    <div class="dash-head">
+      <h3>📅 Dagens plan</h3>
+      <span class="dash-chip" id="planChip">Agenda</span>
+    </div>
+    <div id="todayPlans"></div>
+  </div>
 
-<section id="auth" class="card"><h2>🔑 Logg inn</h2><p class="sub">Logg inn for å åpne deres felles kontrollsentral.</p><input id="email" type="email" placeholder="E-postadresse" autocomplete="email"><input id="password" type="password" placeholder="Passord" autocomplete="current-password"><button class="action" id="login">Logg inn</button><button class="action" id="signup" style="background:#9aa996">Opprett konto</button><div id="msg" class="notice">Starter kontrollsentralen...</div></section>
+  <!-- Kjapp oversikt -->
+  <div class="quick-grid">
+    <div class="quick-card">
+      <strong>📅 Planer</strong>
+      <div class="quick-num" id="todayPlanCount">0</div>
+      <small>på agendaen i dag</small>
+    </div>
+    <div class="quick-card">
+      <strong>🛒 Innkjøp</strong>
+      <div class="quick-num" id="shoppingCount">0 varer</div>
+      <small>på handlelista</small>
+    </div>
+    <div class="quick-card">
+      <strong>❤️ Teamfølelse</strong>
+      <div class="quick-num">100%</div>
+      <small>på samme lag 💪</small>
+    </div>
+    <div class="quick-card">
+      <strong>🏡 Hjem</strong>
+      <div class="quick-num">I drift</div>
+      <small>med varierende kaos</small>
+    </div>
+  </div>
 
-<section id="app" class="hidden"><div class="top"><span class="small" id="who"></span><button class="action" id="logout">Logg ut</button></div><nav><button class="active" data-tab="home">🏠 Hjem</button><button data-tab="shopping">🛒 Handel</button><button data-tab="tasks">🧹 Oppgaver</button><button data-tab="us">❤️ Oss</button></nav>
+  <!-- Hjem-status -->
+  <div class="dash-panel status-card">
+    <div class="dash-head">
+      <h3>🏡 Hjem-status</h3>
+      <span>📣</span>
+    </div>
+    <p id="homeUsNote">Ingen felles melding ennå.</p>
+    <p id="homeStatusNote" class="small"></p>
+  </div>
 
-<div id="home" class="tab"><div class="dashboard-hero"><div class="dashboard-kicker">🔐 Felles kontrollsentral</div><h2 id="greeting">Hei, vakter! 👀</h2><p id="greetingSub">Velkommen tilbake. Vi har oversikten!</p></div><div class="quick-grid"><div class="quick-card"><strong>📅 Planer</strong><div class="quick-num" id="todayPlanCount">0</div><small>på agendaen i dag</small></div><div class="quick-card"><strong>🧹 Oppdrag</strong><div class="quick-num" id="todayTaskCount">0</div><small>venter på innsats</small></div><div class="quick-card"><strong>🛒 Innkjøp</strong><div class="quick-num" id="shoppingCount">0 varer</div><small>på handlelista</small></div><div class="quick-card"><strong>❤️ Teamfølelse</strong><div class="quick-num">100%</div><small>på samme lag 💪</small></div></div><div class="dash-panel"><div class="dash-head"><h3>🎯 Dagens oppdrag</h3><span class="dash-chip" id="taskProgressLabel">0/0</span></div><div class="progress-track"><div class="progress-fill" id="taskProgress"></div></div><div class="progress-caption"><span id="taskProgressText">Små steg teller!</span><span>✨</span></div><div id="todayTasks"></div><div class="celebrate" id="taskCelebrate">🏆 Alle dagens oppdrag er utført! Teamwork!</div></div><div class="dash-panel"><div class="dash-head"><h3>🗓️ Dagens planer</h3><span class="dash-chip" id="planChip">Agenda</span></div><div id="todayPlans"></div></div><div class="dash-panel status-card"><div class="dash-head"><h3>📣 Felles melding</h3><span>💬</span></div><p id="homeUsNote">Ingen felles melding ennå.</p></div><div class="card"><h2>🏡 Dagens oversikt</h2><p class="sub">Alt under kontroll. Nesten. 🌿</p><div class="home-grid"><div class="tile"><h3>📅 Neste hendelse</h3><p id="nextEvent">Ingen planlagte hendelser.</p></div><div class="tile"><h3>🛒 Handel</h3><p class="big" id="shoppingCountLegacy">0 varer</p><p>på handlelista</p></div><div class="tile"><h3>🧹 Oppgaver</h3><p class="big" id="taskCountLegacy">0 oppgaver</p><p>som gjenstår</p></div><div class="tile"><h3>❤️ Oss</h3><p id="homeUsNoteLegacy">Ingen felles melding ennå.</p></div></div></div>
+  <!-- Dagens lille -->
+  <div class="card">
+    <h2>💌 Dagens lille</h2>
+    <div class="little">
+      <strong id="littleLabel"></strong>
+      <p id="littleText"></p>
+    </div>
+  </div>
 
-<div class="card"><h2>💌 Dagens lille</h2><div class="little"><strong id="littleLabel"></strong><p id="littleText"></p></div></div><div class="card"><h2>📣 Dagens status</h2><textarea id="status" placeholder="Hvordan står det til?"></textarea><button class="action" id="saveStatus">Lagre status</button></div>
+  <!-- Statusmelding -->
+  <div class="card">
+    <h2>📣 Dagens status</h2>
+    <textarea id="status" placeholder="Hvordan står det til?"></textarea>
+    <button class="action" id="saveStatus">Lagre status</button>
+  </div>
 
-<div class="card"><h2>📁 Saksoversikt</h2><p class="sub">Avtaler, planer og viktige saker.</p><div class="calendar"><div class="calendar-header"><button class="cal-nav" id="prevMonth">‹</button><h3 id="monthTitle"></h3><button class="cal-nav" id="nextMonth">›</button></div><div style="text-align:center;margin-bottom:10px"><button class="today-btn" id="goToday">📅 I dag</button></div><div class="calendar-grid" id="calendarGrid"></div></div><h3 id="selectedDateTitle" class="selected-date-title"></h3><div id="selectedPlans"></div>
+  <!-- Kalender -->
+  <div class="card">
+    <h2>📁 Saksoversikt</h2>
+    <p class="sub">Avtaler, planer og viktige saker.</p>
 
-<div class="plan-form"><h3 id="planFormTitle" style="margin-top:0">➕ Legg til sak</h3><input id="plan" placeholder="Hva skal skje?"><label class="small">Fra dato</label><input id="planDate" type="date"><label class="small">Til dato (valgfritt – for avtaler over flere dager)</label><input id="planEndDate" type="date"><label class="small">Fra klokkeslett (valgfritt)</label><input id="planTime" type="time"><label class="small">Til klokkeslett (valgfritt)</label><input id="planEndTime" type="time"><label class="small color-label">🎨 Farge på avtalen</label><select id="planColor"><option value="#71866f">🌿 Grønn – Standard</option><option value="#e57373">❤️ Rød – Viktig</option><option value="#7895b7">💙 Blå – Jobb</option><option value="#81c784">💚 Lys grønn – Fritid</option><option value="#f6c453">💛 Gul – Familie</option><option value="#ba8bd9">💜 Lilla – Oss</option><option value="#f39a62">🧡 Oransje – Annet</option></select><div class="form-buttons"><button class="action" id="addPlan">Legg til i kalender</button><button class="action hidden" id="cancelEdit" style="background:#9aa996">Avbryt redigering</button></div></div>
+    <div class="calendar">
+      <div class="calendar-header">
+        <button class="cal-nav" id="prevMonth">‹</button>
+        <h3 id="monthTitle"></h3>
+        <button class="cal-nav" id="nextMonth">›</button>
+      </div>
+      <div style="text-align:center;margin-bottom:10px">
+        <button class="today-btn" id="goToday">📅 I dag</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
 
-<div class="undated"><h3>📌 Udatert</h3><div id="undatedPlans"></div></div><div class="completed-section"><details><summary>✅ Fullførte avtaler</summary><div id="completedPlans"></div></details></div></div><div class="card"><h2>🔒 Private notater</h2><p class="sub">Lagres kun lokalt på denne enheten.</p><textarea id="private" placeholder="Bare for dine øyne…"></textarea><button class="action" id="savePrivate">Lagre privat</button></div></div>
+    <h3 id="selectedDateTitle" class="selected-date-title"></h3>
+    <div id="selectedPlans"></div>
 
-<div id="shopping" class="tab hidden"><div class="card"><h2>🛒 Beslaglagt gods</h2><p class="sub">Felles handleliste.</p><div class="row"><input id="shop" placeholder="Hva må handles?"><button class="action" id="addShop">Legg til</button></div><div id="shops"></div></div></div><div id="tasks" class="tab hidden"><div class="card"><h2>🧹 Samfunnstjeneste</h2><p class="sub">Oppgaver i hjemmets tjeneste.</p><div class="row"><input id="task" placeholder="Ny oppgave"><button class="action" id="addTask">Legg til</button></div><div id="tasksList"></div></div></div><div id="us" class="tab hidden"><div class="card"><h2>❤️ Oss</h2><p class="sub">Små ting som holder oss nær.</p><h3>💌 Felles notat</h3><textarea id="usnote" placeholder="Noe dere vil huske eller dele"></textarea><button class="action" id="saveUs">Lagre</button><h3>🎯 Date-idéer og oppdrag</h3><div class="row"><input id="date" placeholder="Dateidé eller hyggelig oppdrag"><button class="action" id="addDate">Legg til</button></div><div id="dates"></div><h3>🎁 Ønsker og drømmer</h3><p class="sub">Ting dere ønsker dere eller vil oppleve.</p><div class="row"><input id="wish" placeholder="Hva ønsker dere?"><button class="action" id="addWish">Legg til</button></div><div id="wishes"></div></div></div></section></main>
+    <div class="plan-form">
+      <h3 id="planFormTitle" style="margin-top:0">➕ Legg til sak</h3>
+      <input id="plan" placeholder="Hva skal skje?">
+
+      <label class="small">Fra dato</label>
+      <input id="planDate" type="date">
+
+      <label class="small">Til dato (valgfritt – for avtaler over flere dager)</label>
+      <input id="planEndDate" type="date">
+
+      <label class="small">Fra klokkeslett (valgfritt)</label>
+      <input id="planTime" type="time">
+
+      <label class="small">Til klokkeslett (valgfritt)</label>
+      <input id="planEndTime" type="time">
+
+      <label class="small color-label">🎨 Farge på avtalen</label>
+      <select id="planColor">
+        <option value="#71866f">🌿 Grønn – Standard</option>
+        <option value="#e57373">❤️ Rød – Viktig</option>
+        <option value="#7895b7">💙 Blå – Jobb</option>
+        <option value="#81c784">💚 Lys grønn – Fritid</option>
+        <option value="#f6c453">💛 Gul – Familie</option>
+        <option value="#ba8bd9">💜 Lilla – Oss</option>
+        <option value="#f39a62">🧡 Oransje – Annet</option>
+      </select>
+
+      <div class="form-buttons">
+        <button class="action" id="addPlan">Legg til i kalender</button>
+        <button class="action hidden" id="cancelEdit" style="background:#9aa996">Avbryt redigering</button>
+      </div>
+    </div>
+
+    <div class="undated">
+      <h3>📌 Udatert</h3>
+      <div id="undatedPlans"></div>
+    </div>
+
+    <div class="completed-section">
+      <details>
+        <summary>✅ Fullførte avtaler</summary>
+        <div id="completedPlans"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Private notater -->
+  <div class="card">
+    <h2>🔒 Private notater</h2>
+    <p class="sub">Lagres kun lokalt på denne enheten.</p>
+    <textarea id="private" placeholder="Bare for dine øyne…"></textarea>
+    <button class="action" id="savePrivate">Lagre privat</button>
+  </div>
+</div>
+
+<!-- HANDLELISTE -->
+<div id="shopping" class="tab hidden">
+  <div class="card">
+    <h2>🛒 Beslaglagt gods</h2>
+    <p class="sub">Felles handleliste.</p>
+    <div class="row">
+      <input id="shop" placeholder="Hva må handles?">
+      <button class="action" id="addShop">Legg til</button>
+    </div>
+    <div id="shops"></div>
+  </div>
+</div>
+
+<!-- OPPGAVER -->
+<div id="tasks" class="tab hidden">
+  <div class="card">
+    <h2>🧹 Samfunnstjeneste</h2>
+    <p class="sub">Oppgaver i hjemmets tjeneste.</p>
+    <div class="row">
+      <input id="task" placeholder="Ny oppgave">
+      <button class="action" id="addTask">Legg til</button>
+    </div>
+    <div id="tasksList"></div>
+  </div>
+</div>
+
+<!-- OSS -->
+<div id="us" class="tab hidden">
+  <div class="card">
+    <h2>❤️ Oss</h2>
+    <p class="sub">Små ting som holder oss nær.</p>
+
+    <h3>💌 Felles notat</h3>
+    <textarea id="usnote" placeholder="Noe dere vil huske eller dele"></textarea>
+    <button class="action" id="saveUs">Lagre</button>
+
+    <h3>🎯 Date-idéer og oppdrag</h3>
+    <div class="row">
+      <input id="date" placeholder="Dateidé eller hyggelig oppdrag">
+      <button class="action" id="addDate">Legg til</button>
+    </div>
+    <div id="dates"></div>
+
+    <h3>🎁 Ønsker og drømmer</h3>
+    <p class="sub">Ting dere ønsker dere eller vil oppleve.</p>
+    <div class="row">
+      <input id="wish" placeholder="Hva ønsker dere?">
+      <button class="action" id="addWish">Legg til</button>
+    </div>
+    <div id="wishes"></div>
+  </div>
+</div>
+</section>
+</main>
 
 <script>
+"use strict";
 
-"use strict";const SUPABASE_URL="https://gdvlhvaqrmjjxehllloc.supabase.co",SUPABASE_KEY="sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4",HOUSE="9db869ac-6af0-4583-b2b3-6e42c505f608",$=id=>document.getElementById(id);let db=null,user=null,items=[],month=new Date(),selected=new Date(),editingPlanId=null;month.setDate(1);
+const SUPABASE_URL="https://gdvlhvaqrmjjxehllloc.supabase.co";
+const SUPABASE_KEY="sb_publishable_qudc06fsXkZURntBVJPFMA_fPHmYI-4";
+const HOUSE="9db869ac-6af0-4583-b2b3-6e42c505f608";
+const $=id=>document.getElementById(id);
 
-const prompts=[["💌 Dagens spørsmål","Hva er et av dine favorittminner med oss?"],["🫂 Dagens oppdrag","Gi hverandre en klem som varer minst 20 sekunder."],["🥰 Dagens påminnelse","Dere er på samme lag – også når oppvasken ikke er det."],["💕 Dagens utfordring","Si én ting du setter ekstra pris på ved den andre i dag."],["✨ Dagens spørsmål","Hva har du lyst til at vi skal oppleve sammen i år?"],["☕ Dagens oppdrag","Lag eller hent noe godt å drikke til den andre."],["❤️ Dagens påminnelse","Et lite øyeblikk sammen kan være dagens beste."]];
+let db=null,user=null,items=[],month=new Date(),selected=new Date(),editingPlanId=null;
+month.setDate(1);
 
-function say(t){$("msg").textContent=t}function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}function parse(v){let p=v.split("-");return new Date(+p[0],+p[1]-1,+p[2])}function dateOf(x){return x.due_at?key(new Date(x.due_at)):null}
+const prompts=[
+ ["💌 Dagens spørsmål","Hva er et av dine favorittminner med oss?"],
+ ["🫂 Dagens oppdrag","Gi hverandre en klem som varer minst 20 sekunder."],
+ ["🥰 Dagens påminnelse","Dere er på samme lag – også når oppvasken ikke er det."],
+ ["💕 Dagens utfordring","Si én ting du setter ekstra pris på ved den andre i dag."],
+ ["✨ Dagens spørsmål","Hva har du lyst til at vi skal oppleve sammen i år?"],
+ ["☕ Dagens oppdrag","Lag eller hent noe godt å drikke til den andre."],
+ ["❤️ Dagens påminnelse","Et lite øyeblikk sammen kan være dagens beste."]
+];
 
-function planInfo(x){let pre="__HVPLAN__";if(x.details&&x.details.startsWith(pre)){try{return JSON.parse(x.details.slice(pre.length))}catch(e){}}return{start:x.due_at?new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):"",end:"",color:"#71866f",startDate:dateOf(x),endDate:dateOf(x)}}function planDetails(i){return"__HVPLAN__"+JSON.stringify(i)}function planStartDate(x){let i=planInfo(x);return i.startDate||dateOf(x)}function planEndDate(x){let i=planInfo(x);return i.endDate||planStartDate(x)}function occursOn(x,k){let s=planStartDate(x),e=planEndDate(x);return!!s&&s<=k&&e>=k}function planTimeText(x){let i=planInfo(x);return!i.start?"Hele dagen":i.end?i.start+"–"+i.end:i.start}function planDateText(x){let s=planStartDate(x),e=planEndDate(x);if(!s)return"Udatert";if(s===e)return parse(s).toLocaleDateString("no-NO",{day:"numeric",month:"short"});return parse(s).toLocaleDateString("no-NO",{day:"numeric",month:"short"})+" – "+parse(e).toLocaleDateString("no-NO",{day:"numeric",month:"short"})}function planColor(x){return planInfo(x).color||"#71866f"}function privKey(){return"hovedvakta-private-"+user.id}
+function say(t){$("msg").textContent=t}
+function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(v){let p=v.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function dateOf(x){return x.due_at?key(new Date(x.due_at)):null}
 
-function startup(){try{if(!window.supabase){say("FEIL: Supabase-biblioteket er ikke lastet inn.");return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);say("Supabase startet OK! ✅")}catch(e){say("KONKRET FEIL: "+e.message);console.error(e)}}async function load(){if(!db||!user)return;let{data,error}=await db.from("shared_items").select("*").eq("household_id",HOUSE).order("created_at");if(error){alert("Henting feilet: "+error.message);console.error(error);return}items=data||[];render()}
+function planInfo(x){
+ let pre="__HVPLAN__";
+ if(x.details&&x.details.startsWith(pre)){
+  try{return JSON.parse(x.details.slice(pre.length))}catch(e){}
+ }
+ return {
+  start:x.due_at?new Date(x.due_at).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"}):"",
+  end:"",
+  color:"#71866f",
+  startDate:dateOf(x),
+  endDate:dateOf(x)
+ }
+}
+function planDetails(i){return"__HVPLAN__"+JSON.stringify(i)}
+function planStartDate(x){let i=planInfo(x);return i.startDate||dateOf(x)}
+function planEndDate(x){let i=planInfo(x);return i.endDate||planStartDate(x)}
+function occursOn(x,k){let s=planStartDate(x),e=planEndDate(x);return!!s&&s<=k&&e>=k}
+function planTimeText(x){
+ let i=planInfo(x);
+ return !i.start?"Hele dagen":i.end?i.start+"–"+i.end:i.start
+}
+function planDateText(x){
+ let s=planStartDate(x),e=planEndDate(x);
+ if(!s)return"Udatert";
+ if(s===e)return parse(s).toLocaleDateString("no-NO",{day:"numeric",month:"short"});
+ return parse(s).toLocaleDateString("no-NO",{day:"numeric",month:"short"})+" – "+parse(e).toLocaleDateString("no-NO",{day:"numeric",month:"short"})
+}
+function planColor(x){return planInfo(x).color||"#71866f"}
+function privKey(){return"hovedvakta-private-"+user.id}
 
-function list(kind,id,checks=false){let out=$(id);out.innerHTML="";items.filter(x=>x.kind===kind).forEach(x=>{let d=document.createElement("div");d.className="item"+(x.completed?" done":"");if(checks){let c=document.createElement("input");c.type="checkbox";c.checked=!!x.completed;c.onchange=()=>toggle(x);d.append(c)}let t=document.createElement("span");t.className="txt";t.textContent=x.title+(x.details?" — "+x.details:"");d.append(t);let b=document.createElement("button");b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);out.append(d)})}
+function startup(){
+ try{
+  if(!window.supabase){say("FEIL: Supabase-biblioteket er ikke lastet inn.");return}
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  say("Supabase startet OK! ✅")
+ }catch(e){say("KONKRET FEIL: "+e.message);console.error(e)}
+}
 
-function calendar(){let g=$("calendarGrid");g.innerHTML="";$("monthTitle").textContent=month.toLocaleDateString("no-NO",{month:"long",year:"numeric"});["Man","Tir","Ons","Tor","Fre","Lør","Søn"].forEach(s=>{let w=document.createElement("div");w.className="weekday";w.textContent=s;g.append(w)});let f=new Date(month.getFullYear(),month.getMonth(),1),off=(f.getDay()+6)%7,start=new Date(f);start.setDate(f.getDate()-off);for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let k=key(d),has=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,k));let b=document.createElement("button");b.type="button";b.className="day"+(d.getMonth()!==month.getMonth()?" other":"")+(k===key(new Date())?" today":"")+(k===key(selected)?" selected":"");let n=document.createElement("span");n.className="number";n.textContent=d.getDate();b.append(n);let dots=document.createElement("div");dots.className="dots";has.slice(0,5).forEach(x=>{let dot=document.createElement("span");dot.className="dot";dot.style.background=planColor(x);dots.append(dot)});b.append(dots);b.onclick=()=>{selected=new Date(d);month=new Date(d.getFullYear(),d.getMonth(),1);$("planDate").value=k;calendar();selectedPlans()};g.append(b)}}
+async function load(){
+ if(!db||!user)return;
+ let{data,error}=await db.from("shared_items").select("*").eq("household_id",HOUSE).order("created_at");
+ if(error){alert("Henting feilet: "+error.message);console.error(error);return}
+ items=data||[];
+ render()
+}
 
-function resetPlanForm(){editingPlanId=null;$("planFormTitle").textContent="➕ Legg til sak";$("addPlan").textContent="Legg til i kalender";$("cancelEdit").classList.add("hidden");$("plan").value="";$("planDate").value=key(selected);$("planEndDate").value="";$("planTime").value="";$("planEndTime").value="";$("planColor").value="#71866f"}
+function list(kind,id,checks=false){
+ let out=$(id);out.innerHTML="";
+ items.filter(x=>x.kind===kind).forEach(x=>{
+  let d=document.createElement("div");
+  d.className="item"+(x.completed?" done":"");
+  if(checks){
+   let c=document.createElement("input");
+   c.type="checkbox";c.checked=!!x.completed;c.onchange=()=>toggle(x);d.append(c)
+  }
+  let t=document.createElement("span");
+  t.className="txt";
+  t.textContent=x.title+(x.details?" — "+x.details:"");
+  d.append(t);
+  let b=document.createElement("button");
+  b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);
+  out.append(d)
+ })
+}
 
-function editPlan(x){let i=planInfo(x);editingPlanId=x.id;$("planFormTitle").textContent="✏️ Rediger avtale";$("addPlan").textContent="Lagre endringer";$("cancelEdit").classList.remove("hidden");$("plan").value=x.title;$("planDate").value=planStartDate(x)||"";$("planEndDate").value=planEndDate(x)||"";$("planTime").value=i.start||"";$("planEndTime").value=i.end||"";$("planColor").value=i.color||"#71866f";document.querySelector(".plan-form").scrollIntoView({behavior:"smooth",block:"center"})}
+function calendar(){
+ let g=$("calendarGrid");g.innerHTML="";
+ $("monthTitle").textContent=month.toLocaleDateString("no-NO",{month:"long",year:"numeric"});
+ ["Man","Tir","Ons","Tor","Fre","Lør","Søn"].forEach(s=>{
+  let w=document.createElement("div");w.className="weekday";w.textContent=s;g.append(w)
+ });
+ let f=new Date(month.getFullYear(),month.getMonth(),1);
+ let off=(f.getDay()+6)%7,start=new Date(f);
+ start.setDate(f.getDate()-off);
+ for(let i=0;i<42;i++){
+  let d=new Date(start);d.setDate(start.getDate()+i);
+  let k=key(d);
+  let has=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,k));
+  let b=document.createElement("button");
+  b.type="button";
+  b.className="day"+(d.getMonth()!==month.getMonth()?" other":"")+(k===key(new Date())?" today":"")+(k===key(selected)?" selected":"");
+  let n=document.createElement("span");n.className="number";n.textContent=d.getDate();b.append(n);
+  let dots=document.createElement("div");dots.className="dots";
+  has.slice(0,5).forEach(x=>{
+   let dot=document.createElement("span");dot.className="dot";dot.style.background=planColor(x);dots.append(dot)
+  });
+  b.append(dots);
+  b.onclick=()=>{
+   selected=new Date(d);month=new Date(d.getFullYear(),d.getMonth(),1);
+   $("planDate").value=k;calendar();selectedPlans()
+  };
+  g.append(b)
+ }
+}
 
-function createPlanRow(x,completed=false){let d=document.createElement("div");d.className="item plan-item"+(completed?" completed-item":"");d.style.borderLeftColor=planColor(x);let c=document.createElement("input");c.type="checkbox";c.checked=!!x.completed;c.onchange=()=>toggle(x);d.append(c);let content=document.createElement("span");content.className="txt";let title=document.createElement("strong");title.textContent=x.title;content.append(title);let tm=document.createElement("div");tm.className="plan-time";tm.textContent=planDateText(x)+" · "+planTimeText(x);content.append(tm);d.append(content);let eb=document.createElement("button");eb.className="edit";eb.textContent="✏️";eb.title="Rediger avtale";eb.onclick=()=>editPlan(x);d.append(eb);let b=document.createElement("button");b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);return d}
+function resetPlanForm(){
+ editingPlanId=null;
+ $("planFormTitle").textContent="➕ Legg til sak";
+ $("addPlan").textContent="Legg til i kalender";
+ $("cancelEdit").classList.add("hidden");
+ $("plan").value="";
+ $("planDate").value=key(selected);
+ $("planEndDate").value="";
+ $("planTime").value="";
+ $("planEndTime").value="";
+ $("planColor").value="#71866f"
+}
 
-function selectedPlans(){let k=key(selected),out=$("selectedPlans");$("selectedDateTitle").textContent="📌 "+selected.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});out.innerHTML="";let found=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,k));if(!found.length){let e=document.createElement("div");e.className="calendar-empty";e.textContent="Ingen aktive saker på denne datoen 🌿";out.append(e)}found.sort((a,b)=>(planInfo(a).start||"").localeCompare(planInfo(b).start||""));found.forEach(x=>out.append(createPlanRow(x)))}
+function editPlan(x){
+ let i=planInfo(x);
+ editingPlanId=x.id;
+ $("planFormTitle").textContent="✏️ Rediger avtale";
+ $("addPlan").textContent="Lagre endringer";
+ $("cancelEdit").classList.remove("hidden");
+ $("plan").value=x.title;
+ $("planDate").value=planStartDate(x)||"";
+ $("planEndDate").value=planEndDate(x)||"";
+ $("planTime").value=i.start||"";
+ $("planEndTime").value=i.end||"";
+ $("planColor").value=i.color||"#71866f";
+ document.querySelector(".plan-form").scrollIntoView({behavior:"smooth",block:"center"})
+}
 
-function undated(){let o=$("undatedPlans");o.innerHTML="";let a=items.filter(x=>x.kind==="plan"&&!planStartDate(x)&&!x.completed);if(!a.length){o.innerHTML='<p class="small">Ingen udatert saker.</p>';return}a.forEach(x=>o.append(createPlanRow(x)))}function completedPlans(){let o=$("completedPlans");o.innerHTML="";let a=items.filter(x=>x.kind==="plan"&&x.completed);if(!a.length){o.innerHTML='<p class="small">Ingen fullførte avtaler ennå.</p>';return}a.sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""));a.forEach(x=>o.append(createPlanRow(x,true)))}
+function createPlanRow(x,completed=false){
+ let d=document.createElement("div");
+ d.className="item plan-item"+(completed?" completed-item":"");
+ d.style.borderLeftColor=planColor(x);
+ let c=document.createElement("input");
+ c.type="checkbox";c.checked=!!x.completed;c.onchange=()=>toggle(x);d.append(c);
+ let content=document.createElement("span");content.className="txt";
+ let title=document.createElement("strong");title.textContent=x.title;content.append(title);
+ let tm=document.createElement("div");tm.className="plan-time";
+ tm.textContent=planDateText(x)+" · "+planTimeText(x);content.append(tm);d.append(content);
+ let eb=document.createElement("button");eb.className="edit";eb.textContent="✏️";eb.title="Rediger avtale";eb.onclick=()=>editPlan(x);d.append(eb);
+ let b=document.createElement("button");b.className="del";b.textContent="×";b.onclick=()=>remove(x);d.append(b);
+ return d
+}
 
-function home(){let today=key(new Date()),future=items.filter(x=>x.kind==="plan"&&!x.completed&&planEndDate(x)&&planEndDate(x)>=today).sort((a,b)=>(planStartDate(a)||"").localeCompare(planStartDate(b)||"")||(planInfo(a).start||"").localeCompare(planInfo(b).start||""));let todaysPlans=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,today)).sort((a,b)=>(planInfo(a).start||"").localeCompare(planInfo(b).start||""));let tasks=items.filter(x=>x.kind==="task"&&!x.completed),doneTasks=items.filter(x=>x.kind==="task"&&x.completed);let shopping=items.filter(x=>x.kind==="shopping"&&!x.completed).length;let totalTasks=tasks.length+doneTasks.length;let progress=totalTasks?Math.round(doneTasks.length/totalTasks*100):0;let greetingHour=new Date().getHours();let greeting=greetingHour<10?"God morgen, vakter! ☀️":greetingHour<17?"Hei, vakter! 👀":"God kveld, vakter! 🌙";$("greeting").textContent=greeting;$("greetingSub").textContent=tasks.length||todaysPlans.length?"Her er dagens lille oppdragsbrief. Vi fikser dette! 💪":"Rolig på vakt? Nyt det – eller finn på noe hyggelig. ✨";$("nextEvent").textContent=future.length?future[0].title+" · "+planDateText(future[0])+" · "+planTimeText(future[0]):"Ingen planlagte hendelser ennå.";$("shoppingCount").textContent=shopping+" "+(shopping===1?"vare":"varer");if($("shoppingCountLegacy"))$("shoppingCountLegacy").textContent=shopping+" "+(shopping===1?"vare":"varer");let taskRemain=tasks.length;if($("taskCount"))$("taskCount").textContent=taskRemain+" "+(taskRemain===1?"oppgave":"oppgaver");if($("taskCountLegacy"))$("taskCountLegacy").textContent=taskRemain+" "+(taskRemain===1?"oppgave":"oppgaver");$("homeUsNote").textContent=items.find(x=>x.kind==="us")?.details?.trim()||"Ingen felles melding ennå.";if($("homeUsNoteLegacy"))$("homeUsNoteLegacy").textContent=$("homeUsNote").textContent;$("todayPlanCount").textContent=todaysPlans.length;$("todayTaskCount").textContent=tasks.length;$("taskProgressLabel").textContent=doneTasks.length+"/"+totalTasks;$("taskProgress").style.width=progress+"%";$("taskProgressText").textContent=totalTasks?progress===100?"Alt er unnagjort – dere er rå! 🎉":progress+" % fullført · små steg teller!":"Ingen oppdrag på lista ennå – nyt freden! 🌿";$("taskCelebrate").classList.toggle("show",totalTasks>0&&progress===100);let taskBox=$("todayTasks");taskBox.innerHTML="";if(!tasks.length){taskBox.innerHTML='<div class="dash-empty">Ingen oppgaver som venter. Kaffe og applaus? ☕</div>'}else tasks.slice(0,4).forEach(x=>{let row=document.createElement("div");row.className="dash-row";let c=document.createElement("input");c.type="checkbox";c.className="dash-check";c.onchange=()=>toggle(x);row.append(c);let content=document.createElement("div");content.className="dash-content";let strong=document.createElement("strong");strong.textContent=x.title;content.append(strong);row.append(content);taskBox.append(row)});let planBox=$("todayPlans");planBox.innerHTML="";if(!todaysPlans.length){planBox.innerHTML='<div class="dash-empty">Ingen planer i kalenderen i dag. Litt mistenkelig rolig. 😌</div>'}else todaysPlans.slice(0,5).forEach(x=>{let row=document.createElement("div");row.className="dash-row";let dot=document.createElement("span");dot.style.cssText="width:10px;height:10px;border-radius:50%;background:"+planColor(x)+";flex-shrink:0";row.append(dot);let content=document.createElement("div");content.className="dash-content";let strong=document.createElement("strong");strong.textContent=x.title;let small=document.createElement("small");small.textContent=planTimeText(x)+(planStartDate(x)!==planEndDate(x)?" · "+planDateText(x):"");content.append(strong,small);row.append(content);planBox.append(row)});let day=Math.floor(new Date(new Date().setHours(0,0,0,0)).getTime()/86400000),p=prompts[((day%prompts.length)+prompts.length)%prompts.length];$("littleLabel").textContent=p[0];$("littleText").textContent=p[1]}
+function selectedPlans(){
+ let k=key(selected),out=$("selectedPlans");
+ $("selectedDateTitle").textContent="📌 "+selected.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});
+ out.innerHTML="";
+ let found=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,k));
+ if(!found.length){
+  let e=document.createElement("div");e.className="calendar-empty";e.textContent="Ingen aktive saker på denne datoen 🌿";out.append(e)
+ }
+ found.sort((a,b)=>(planInfo(a).start||"").localeCompare(planInfo(b).start||""));
+ found.forEach(x=>out.append(createPlanRow(x)))
+}
 
-function render(){try{$("status").value=items.find(x=>x.kind==="status")?.details||"";$("usnote").value=items.find(x=>x.kind==="us")?.details||"";list("wish","wishes");list("shopping","shops",true);list("task","tasksList",true);list("date","dates");calendar();selectedPlans();undated();completedPlans();home()}catch(e){console.error(e);alert("Visningsfeil: "+e.message)}}
+function undated(){
+ let o=$("undatedPlans");o.innerHTML="";
+ let a=items.filter(x=>x.kind==="plan"&&!planStartDate(x)&&!x.completed);
+ if(!a.length){o.innerHTML='<p class="small">Ingen udatert saker.</p>';return}
+ a.forEach(x=>o.append(createPlanRow(x)))
+}
+function completedPlans(){
+ let o=$("completedPlans");o.innerHTML="";
+ let a=items.filter(x=>x.kind==="plan"&&x.completed);
+ if(!a.length){o.innerHTML='<p class="small">Ingen fullførte avtaler ennå.</p>';return}
+ a.sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""));
+ a.forEach(x=>o.append(createPlanRow(x,true)))
+}
 
-async function add(kind,title,details="",due_at=null){title=title.trim();if(!title)return;if(!user){alert("Logg inn først.");return}let{error}=await db.from("shared_items").insert({household_id:HOUSE,kind,title,details,due_at,completed:false,created_by:user.id});if(error){alert("Lagring feilet: "+error.message);console.error(error)}else await load()}async function singleton(kind,title,details){for(let x of items.filter(x=>x.kind===kind)){let{error}=await db.from("shared_items").delete().eq("id",x.id);if(error){alert(error.message);return}}let{error}=await db.from("shared_items").insert({household_id:HOUSE,kind,title,details,completed:false,created_by:user.id});if(error)alert(error.message);else await load()}async function remove(x){if(!confirm("Slette dette?"))return;let{error}=await db.from("shared_items").delete().eq("id",x.id);if(error)alert(error.message);else{if(editingPlanId===x.id)resetPlanForm();await load()}}async function toggle(x){let{error}=await db.from("shared_items").update({completed:!x.completed}).eq("id",x.id);if(error){alert(error.message);console.error(error)}await load()}
+/* Forsiden – ingen oppgaver her */
+function home(){
+ let today=key(new Date());
+ let todaysPlans=items.filter(x=>x.kind==="plan"&&!x.completed&&occursOn(x,today))
+  .sort((a,b)=>(planInfo(a).start||"").localeCompare(planInfo(b).start||""));
+ let shopping=items.filter(x=>x.kind==="shopping"&&!x.completed).length;
 
-function show(u){user=u;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent="Innlogget: "+u.email;$("private").value=localStorage.getItem(privKey())||"";load()}
+ $("todayPlanCount").textContent=todaysPlans.length;
+ $("shoppingCount").textContent=shopping+" "+(shopping===1?"vare":"varer");
 
-$("login").onclick=async()=>{if(!db){say("Supabase er ikke startet. "+(window.supabase?"Kontroller Supabase-oppsettet.":"Supabase-biblioteket mangler."));return}let email=$("email").value.trim(),password=$("password").value;if(!email||!password){say("Skriv inn e-post og passord.");return}$("login").disabled=true;try{let{data,error}=await db.auth.signInWithPassword({email,password});if(error)say("Innlogging feilet: "+error.message);else if(data.user)show(data.user)}catch(e){say("Feil ved innlogging: "+e.message)}finally{$("login").disabled=false}};
+ $("homeUsNote").textContent=items.find(x=>x.kind==="us")?.details?.trim()||"Ingen felles melding ennå.";
+ $("homeStatusNote").textContent=items.find(x=>x.kind==="status")?.details?.trim()||"";
 
-$("signup").onclick=async()=>{if(!db){say("Supabase er ikke startet.");return}let email=$("email").value.trim(),password=$("password").value;if(!email||!password){say("Skriv inn e-post og passord.");return}if(password.length<6){say("Passordet må være minst 6 tegn.");return}$("signup").disabled=true;try{let{data,error}=await db.auth.signUp({email,password});if(error)say("Opprett konto feilet: "+error.message);else if(data.session&&data.user)show(data.user);else say("Konto opprettet! Sjekk e-posten dersom bekreftelse kreves.")}catch(e){say("Feil: "+e.message)}finally{$("signup").disabled=false}};$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+ let planBox=$("todayPlans");
+ planBox.innerHTML="";
+ $("planChip").textContent=todaysPlans.length+(todaysPlans.length===1?" plan":" planer");
 
-document.querySelector("nav").onclick=e=>{let b=e.target.closest("button[data-tab]");if(!b)return;let target=$(b.dataset.tab);if(!target)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));target.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};function shift(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);selected=new Date(month);$("planDate").value=key(selected);calendar();selectedPlans()}$("prevMonth").onclick=()=>shift(-1);$("nextMonth").onclick=()=>shift(1);$("goToday").onclick=()=>{selected=new Date();month=new Date(selected.getFullYear(),selected.getMonth(),1);$("planDate").value=key(selected);calendar();selectedPlans()};$("planDate").value=key(selected);$("planDate").onchange=()=>{if(!$("planDate").value)return;selected=parse($("planDate").value);month=new Date(selected.getFullYear(),selected.getMonth(),1);if(!$ ("planEndDate").value||$("planEndDate").value<$("planDate").value)$("planEndDate").value=$("planDate").value;calendar();selectedPlans()};
+ if(!todaysPlans.length){
+  planBox.innerHTML='<div class="dash-empty">Ingen planer i kalenderen i dag. Litt mistenkelig rolig. 😌</div>';
+ }else{
+  todaysPlans.forEach(x=>{
+   let row=document.createElement("div");row.className="dash-row";
+   let dot=document.createElement("span");
+   dot.style.cssText="width:10px;height:10px;border-radius:50%;background:"+planColor(x)+";flex-shrink:0";
+   row.append(dot);
+   let content=document.createElement("div");content.className="dash-content";
+   let strong=document.createElement("strong");strong.textContent=x.title;
+   let small=document.createElement("small");
+   small.textContent=planTimeText(x)+(planStartDate(x)!==planEndDate(x)?" · "+planDateText(x):"");
+   content.append(strong,small);row.append(content);
+   let edit=document.createElement("button");edit.className="edit";edit.textContent="✏️";edit.onclick=()=>editPlan(x);
+   row.append(edit);planBox.append(row)
+  })
+ }
 
-$("planEndDate").onchange=()=>{if($("planDate").value&&$("planEndDate").value<$("planDate").value){alert("Sluttdato kan ikke være før startdato.");$("planEndDate").value=$("planDate").value}};
+ let day=Math.floor(new Date(new Date().setHours(0,0,0,0)).getTime()/86400000);
+ let p=prompts[((day%prompts.length)+prompts.length)%prompts.length];
+ $("littleLabel").textContent=p[0];
+ $("littleText").textContent=p[1]
+}
 
-$("addPlan").onclick=async()=>{let title=$("plan").value.trim(),dv=$("planDate").value,ev=$("planEndDate").value,tv=$("planTime").value,end=$("planEndTime").value,color=$("planColor").value;if(!title){alert("Skriv hva saken gjelder.");return}if(dv&&ev&&ev<dv){alert("Sluttdato kan ikke være før startdato.");return}if(tv&&end&&end<=tv){alert("Sluttiden må være etter starttiden.");return}let due=dv?new Date(dv+"T"+(tv||"12:00")).toISOString():null,info={start:tv||"",end:end||"",color:color||"#71866f",startDate:dv||null,endDate:(ev||dv)||null},details=planDetails(info);if(editingPlanId){let{error}=await db.from("shared_items").update({title,details,due_at:due}).eq("id",editingPlanId);if(error){alert("Oppdatering feilet: "+error.message);console.error(error);return}resetPlanForm();await load()}else{await add("plan",title,details,due);resetPlanForm();await load()}};$("cancelEdit").onclick=resetPlanForm;
+function render(){
+ try{
+  $("status").value=items.find(x=>x.kind==="status")?.details||"";
+  $("usnote").value=items.find(x=>x.kind==="us")?.details||"";
+  list("wish","wishes");
+  list("shopping","shops",true);
+  list("task","tasksList",true);
+  list("date","dates");
+  calendar();selectedPlans();undated();completedPlans();home()
+ }catch(e){console.error(e);alert("Visningsfeil: "+e.message)}
+}
 
-$("saveStatus").onclick=()=>singleton("status","Dagens status",$("status").value);$("savePrivate").onclick=()=>{localStorage.setItem(privKey(),$("private").value);alert("Lagret privat på denne enheten.")};$("saveUs").onclick=()=>singleton("us","Oss",$("usnote").value);$("addShop").onclick=()=>{add("shopping",$("shop").value);$("shop").value=""};$("addTask").onclick=()=>{add("task",$("task").value);$("task").value=""};$("addDate").onclick=()=>{add("date",$("date").value);$("date").value=""};$("addWish").onclick=()=>{add("wish",$("wish").value);$("wish").value=""};async function session(){if(!db)return;try{let{data,error}=await db.auth.getSession();if(error)say("Session-feil: "+error.message);else if(data.session)show(data.session.user);else say("Klar til innlogging.")}catch(e){say("Session-feil: "+e.message)}}startup();session();
+async function add(kind,title,details="",due_at=null){
+ title=title.trim();if(!title)return;
+ if(!user){alert("Logg inn først.");return}
+ let{error}=await db.from("shared_items").insert({
+  household_id:HOUSE,kind,title,details,due_at,completed:false,created_by:user.id
+ });
+ if(error){alert("Lagring feilet: "+error.message);console.error(error)}
+ else await load()
+}
 
-</script></body></html>
+async function singleton(kind,title,details){
+ for(let x of items.filter(x=>x.kind===kind)){
+  let{error}=await db.from("shared_items").delete().eq("id",x.id);
+  if(error){alert(error.message);return}
+ }
+ let{error}=await db.from("shared_items").insert({
+  household_id:HOUSE,kind,title,details,completed:false,created_by:user.id
+ });
+ if(error)alert(error.message);else await load()
+}
+
+async function remove(x){
+ if(!confirm("Slette dette?"))return;
+ let{error}=await db.from("shared_items").delete().eq("id",x.id);
+ if(error)alert(error.message);
+ else{if(editingPlanId===x.id)resetPlanForm();await load()}
+}
+
+async function toggle(x){
+ let{error}=await db.from("shared_items").update({completed:!x.completed}).eq("id",x.id);
+ if(error){alert(error.message);console.error(error)}
+ await load()
+}
+
+function show(u){
+ user=u;
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("who").textContent="Innlogget: "+u.email;
+ $("private").value=localStorage.getItem(privKey())||"";
+ load()
+}
+
+$("login").onclick=async()=>{
+ if(!db){say("Supabase er ikke startet. "+(window.supabase?"Kontroller Supabase-oppsettet.":"Supabase-biblioteket mangler."));return}
+ let email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){say("Skriv inn e-post og passord.");return}
+ $("login").disabled=true;
+ try{
+  let{data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)say("Innlogging feilet: "+error.message);
+  else if(data.user)show(data.user)
+ }catch(e){say("Feil ved innlogging: "+e.message)}
+ finally{$("login").disabled=false}
+};
+
+$("signup").onclick=async()=>{
+ if(!db){say("Supabase er ikke startet.");return}
+ let email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){say("Skriv inn e-post og passord.");return}
+ if(password.length<6){say("Passordet må være minst 6 tegn.");return}
+ $("signup").disabled=true;
+ try{
+  let{data,error}=await db.auth.signUp({email,password});
+  if(error)say("Opprett konto feilet: "+error.message);
+  else if(data.session&&data.user)show(data.user);
+  else say("Konto opprettet! Sjekk e-posten dersom bekreftelse kreves.")
+ }catch(e){say("Feil: "+e.message)}
+ finally{$("signup").disabled=false}
+};
+
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+
+document.querySelector("nav").onclick=e=>{
+ let b=e.target.closest("button[data-tab]");if(!b)return;
+ let target=$(b.dataset.tab);if(!target)return;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ target.classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"})
+};
+
+function shift(n){
+ month=new Date(month.getFullYear(),month.getMonth()+n,1);
+ selected=new Date(month);
+ $("planDate").value=key(selected);
+ calendar();selectedPlans()
+}
+$("prevMonth").onclick=()=>shift(-1);
+$("nextMonth").onclick=()=>shift(1);
+$("goToday").onclick=()=>{
+ selected=new Date();month=new Date(selected.getFullYear(),selected.getMonth(),1);
+ $("planDate").value=key(selected);calendar();selectedPlans()
+};
+
+$("planDate").value=key(selected);
+$("planDate").onchange=()=>{
+ if(!$("planDate").value)return;
+ selected=parse($("planDate").value);
+ month=new Date(selected.getFullYear(),selected.getMonth(),1);
+ if(!$("planEndDate").value||$("planEndDate").value<$("planDate").value)
+  $("planEndDate").value=$("planDate").value;
+ calendar();selectedPlans()
+};
+
+$("planEndDate").onchange=()=>{
+ if($("planDate").value&&$("planEndDate").value<$("planDate").value){
+  alert("Sluttdato kan ikke være før startdato.");
+  $("planEndDate").value=$("planDate").value
+ }
+};
+
+$("addPlan").onclick=async()=>{
+ let title=$("plan").value.trim(),dv=$("planDate").value,ev=$("planEndDate").value,
+ tv=$("planTime").value,end=$("planEndTime").value,color=$("planColor").value;
+ if(!title){alert("Skriv hva saken gjelder.");return}
+ if(dv&&ev&&ev<dv){alert("Sluttdato kan ikke være før startdato.");return}
+ if(tv&&end&&end<=tv){alert("Sluttiden må være etter starttiden.");return}
+ let due=dv?new Date(dv+"T"+(tv||"12:00")).toISOString():null;
+ let info={start:tv||"",end:end||"",color:color||"#71866f",startDate:dv||null,endDate:(ev||dv)||null};
+ let details=planDetails(info);
+
+ if(editingPlanId){
+  let{error}=await db.from("shared_items").update({title,details,due_at:due}).eq("id",editingPlanId);
+  if(error){alert("Oppdatering feilet: "+error.message);console.error(error);return}
+  resetPlanForm();await load()
+ }else{
+  await add("plan",title,details,due);resetPlanForm();await load()
+ }
+};
+$("cancelEdit").onclick=resetPlanForm;
+
+$("saveStatus").onclick=()=>singleton("status","Dagens status",$("status").value);
+$("savePrivate").onclick=()=>{
+ localStorage.setItem(privKey(),$("private").value);
+ alert("Lagret privat på denne enheten.")
+};
+$("saveUs").onclick=()=>singleton("us","Oss",$("usnote").value);
+
+$("addShop").onclick=()=>{add("shopping",$("shop").value);$("shop").value=""};
+$("addTask").onclick=()=>{add("task",$("task").value);$("task").value=""};
+$("addDate").onclick=()=>{add("date",$("date").value);$("date").value=""};
+$("addWish").onclick=()=>{add("wish",$("wish").value);$("wish").value=""};
+
+async function session(){
+ if(!db)return;
+ try{
+  let{data,error}=await db.auth.getSession();
+  if(error)say("Session-feil: "+error.message);
+  else if(data.session)show(data.session.user);
+  else say("Klar til innlogging.")
+ }catch(e){say("Session-feil: "+e.message)}
+}
+startup();
+session();
+</script>
+</body>
+</html>
